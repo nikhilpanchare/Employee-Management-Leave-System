@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - ELMS{% endblock %}
+{% block page_header %}Notification Center{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4 border shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0 d-flex align-items-center"><i class="bi bi-bell text-primary me-2 fs-5"></i> All Notifications</h5>
+                {% if notifications %}
+                    <a href="{% url 'notification_center' %}?mark_all_read=true" class="btn btn-sm btn-outline-primary rounded-pill px-3">Mark all read</a>
+                {% endif %}
+            </div>
+            
+            <div class="list-group list-group-flush">
+                {% if notifications %}
+                    {% for notif in notifications %}
+                        <div class="list-group-item px-0 py-3 bg-transparent border-bottom d-flex justify-content-between align-items-start" style="border-color: var(--border-color) !important;">
+                            <div>
+                                <div class="fw-bold {% if not notif.is_read %}text-primary{% endif %}" style="font-size: 0.95rem;">
+                                    {{ notif.title }}
+                                    {% if not notif.is_read %}
+                                        <span class="badge bg-danger text-white rounded-pill ms-2" style="font-size: 0.65rem; padding: 3px 6px;">New</span>
+                                    {% endif %}
+                                </div>
+                                <div class="text-secondary mt-1 small" style="font-size: 0.825rem; line-height: 1.4;">{{ notif.message }}</div>
+                                <small class="text-muted mt-2 d-block" style="font-size: 0.725rem;"><i class="bi bi-clock me-1"></i> {{ notif.created_at|date:"d M Y, h:i A" }}</small>
+                            </div>
+                            
+                            {% if not notif.is_read %}
+                                <a href="{% url 'notification_center' %}?read={{ notif.id }}" class="btn btn-sm btn-light border rounded-circle d-flex align-items-center justify-content-center p-0 shadow-sm" title="Mark as read" style="width: 32px; height: 32px;">
+                                    <i class="bi bi-check2 fs-6 text-primary"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-bell-slash text-secondary display-5 d-block mb-3 opacity-50"></i>
+                        <span class="small">No notifications to show.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

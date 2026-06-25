@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ELMS - Create Account{% endblock %}
+
+{% block main_content %}
+<div class="auth-wrapper py-5">
+    <div class="container d-flex flex-column align-items-center" style="max-width: 840px;">
+        <div class="text-center mb-4">
+            <a href="{% url 'landing' %}" class="text-decoration-none text-gradient-primary fw-bold fs-2 d-inline-flex align-items-center">
+                <i class="bi bi-rocket-takeoff-fill me-2 text-info"></i> ELMS
+            </a>
+            <p class="text-secondary mt-1 small">Join our modern people platform and simplify your leave tracking</p>
+        </div>
+
+        <div class="auth-card" style="max-width: 100%;">
+            <div class="text-center mb-4">
+                <h3 class="fw-extrabold mb-1">Create Account</h3>
+                <p class="text-secondary small">Provide details below to set up your profile</p>
+            </div>
+            
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger shadow-sm mb-4" style="border-radius: var(--border-radius-md);">
+                        {% for error in form.non_field_errors %}
+                            <div class="small fw-semibold"><i class="bi bi-exclamation-triangle me-2"></i> {{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <div class="row g-4 text-start">
+                    <!-- Column 1 -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person-badge me-2"></i> Basic Details</h6>
+                        
+                        <div class="mb-3">
+                            <label for="id_first_name" class="form-label">First Name *</label>
+                            {{ form.first_name }}
+                            {{ form.first_name.errors }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_last_name" class="form-label">Last Name *</label>
+                            {{ form.last_name }}
+                            {{ form.last_name.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label">Username *</label>
+                            <input type="text" name="username" id="id_username" class="form-control" placeholder="Choose a username" required>
+                            {{ form.username.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">Email Address *</label>
+                            {{ form.email }}
+                            {{ form.email.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_password1" class="form-label">Password *</label>
+                            <input type="password" name="password1" id="id_password1" class="form-control" placeholder="••••••••" required>
+                            {{ form.password1.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_password2" class="form-label">Confirm Password *</label>
+                            <input type="password" name="password2" id="id_password2" class="form-control" placeholder="••••••••" required>
+                            {{ form.password2.errors }}
+                        </div>
+                    </div>
+                    
+                    <!-- Column 2 -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-briefcase me-2"></i> Job Details</h6>
+                        
+                        <div class="mb-3">
+                            <label for="id_role" class="form-label">System Role *</label>
+                            {{ form.role }}
+                            {{ form.role.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_department" class="form-label">Department</label>
+                            {{ form.department }}
+                            {{ form.department.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_designation" class="form-label">Designation</label>
+                            {{ form.designation }}
+                            {{ form.designation.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_manager" class="form-label">Reporting Manager</label>
+                            {{ form.manager }}
+                            {{ form.manager.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_joining_date" class="form-label">Joining Date</label>
+                            {{ form.joining_date }}
+                            {{ form.joining_date.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_phone_number" class="form-label">Phone Number</label>
+                            {{ form.phone_number }}
+                            {{ form.phone_number.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_profile_photo" class="form-label">Profile Photo</label>
+                            {{ form.profile_photo }}
+                            {{ form.profile_photo.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5">
+                    <button type="submit" class="btn btn-primary px-5 py-3 shadow-md">Create Account <i class="bi bi-arrow-right ms-1"></i></button>
+                </div>
+            </form>
+            
+            <div class="text-center mt-4 pt-3 border-top" style="border-color: var(--border-color);">
+                <span class="text-secondary small">Already have an account?</span>
+                <a href="{% url 'login' %}" class="text-decoration-none fw-bold small ms-1">Log in here</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

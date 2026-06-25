@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Dashboard - ELMS{% endblock %}
+{% block page_header %}My Leave Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 p-4 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);">
+            <!-- Background Accent Shapes -->
+            <div class="position-absolute" style="width: 300px; height: 300px; border-radius: 50%; background: rgba(255,255,255,0.06); right: -80px; top: -100px;"></div>
+            <div class="position-absolute" style="width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,0.04); right: 180px; bottom: -50px;"></div>
+            
+            <div class="position-relative z-1">
+                <span class="badge bg-white bg-opacity-20 text-white rounded-pill mb-2 px-3 py-1.5 small fw-semibold"><i class="bi bi-clock me-1"></i> Current Session</span>
+                <h3 class="fw-extrabold text-white mb-1">Welcome back, {{ request.user.first_name }}!</h3>
+                <p class="m-0 text-white text-opacity-75 small">Here is your real-time time-off balance and review pipeline.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Widgets Row -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card border">
+            <div class="stat-icon bg-indigo-subtle text-primary">
+                <i class="bi bi-calendar-event-fill"></i>
+            </div>
+            <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Total Allowance</h6>
+            <h2 class="fw-extrabold m-0">{{ total_leaves }} <span class="fs-6 fw-normal text-muted">Days</span></h2>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card border">
+            <div class="stat-icon bg-success-subtle text-success">
+                <i class="bi bi-calendar-check-fill"></i>
+            </div>
+            <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Approved Leaves</h6>
+            <h2 class="fw-extrabold m-0 text-success">{{ used_leaves }} <span class="fs-6 fw-normal text-muted">Days</span></h2>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card border">
+            <div class="stat-icon bg-warning-subtle text-warning">
+                <i class="bi bi-calendar-minus-fill"></i>
+            </div>
+            <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Pending Review</h6>
+            <h2 class="fw-extrabold m-0 text-warning">{{ pending_leaves }} <span class="fs-6 fw-normal text-muted">Days</span></h2>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card border">
+            <div class="stat-icon bg-info-subtle text-info">
+                <i class="bi bi-calendar-week-fill"></i>
+            </div>
+            <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Remaining Leaves</h6>
+            <h2 class="fw-extrabold m-0 text-primary">{{ remaining_leaves }} <span class="fs-6 fw-normal text-muted">Days</span></h2>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Leave Balance Breakdown Cards -->
+    <div class="col-lg-6">
+        <div class="card p-4 h-100 border">
+            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-grid-3x3-gap text-primary me-2 fs-5"></i> Policy Balances</h5>
+            
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="fw-bold fs-6">Casual Leave</span>
+                        <div class="text-muted small" style="font-size: 0.75rem;">Standard personal time-off</div>
+                    </div>
+                    <span class="fw-bold text-primary">{{ balance.casual_leave_remaining }} / 12 Days</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 50px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: {% widthratio balance.casual_leave_remaining 12 100 %}%"></div>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="fw-bold fs-6">Sick Leave</span>
+                        <div class="text-muted small" style="font-size: 0.75rem;">Medical emergencies and checkups</div>
+                    </div>
+                    <span class="fw-bold text-success">{{ balance.sick_leave_remaining }} / 10 Days</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 50px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {% widthratio balance.sick_leave_remaining 10 100 %}%"></div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="fw-bold fs-6">Earned Leave</span>
+                        <div class="text-muted small" style="font-size: 0.75rem;">Annual accumulated vacation</div>
+                    </div>
+                    <span class="fw-bold text-warning">{{ balance.earned_leave_remaining }} / 15 Days</span>
+                </div>
+                <div class="progress" style="height: 10px; border-radius: 50px;">
+                    <div class="progress-bar bg-warning" role="progressbar" style="width: {% widthratio balance.earned_leave_remaining 15 100 %}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Usage Pie Chart -->
+    <div class="col-lg-6">
+        <div class="card p-4 h-100 border">
+            <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="bi bi-pie-chart text-primary me-2 fs-5"></i> Leave Usage (Approved)</h5>
+            <div style="height: 230px; position: relative;">
+                <canvas id="leaveUsageChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Monthly Leave Trend -->
+    <div class="col-lg-8">
+        <div class="card p-4 h-100 border">
+            <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="bi bi-activity text-primary me-2 fs-5"></i> Monthly Trend (HR Approved)</h5>
+            <div style="height: 250px; position: relative;">
+                <canvas id="monthlyTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Requests -->
+    <div class="col-lg-4">
+        <div class="card p-4 h-100 border">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0 d-flex align-items-center"><i class="bi bi-list-stars text-primary me-2 fs-5"></i> Recent Logs</h5>
+                <a href="{% url 'leave_history' %}" class="small text-decoration-none fw-semibold">View All</a>
+            </div>
+            
+            <div class="timeline-modern">
+                {% if recent_leaves %}
+                    {% for leave in recent_leaves %}
+                        <div class="timeline-item {% if leave.status == 'Pending' %}pending{% elif leave.status == 'HR Approved' %}approved{% elif leave.status == 'HR Rejected' or leave.status == 'Rejected by Manager' %}rejected{% else %}cancelled{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold small text-primary">{{ leave.leave_type }} Leave</span>
+                                {% if leave.status == 'Pending' %}
+                                    <span class="badge badge-status badge-pending">Pending</span>
+                                {% elif leave.status == 'Approved by Manager' %}
+                                    <span class="badge badge-status badge-approved-mgr">Approved (Mgr)</span>
+                                {% elif leave.status == 'HR Approved' %}
+                                    <span class="badge badge-status badge-approved-hr">Approved</span>
+                                {% elif leave.status == 'HR Rejected' or leave.status == 'Rejected by Manager' %}
+                                    <span class="badge badge-status badge-rejected">Rejected</span>
+                                {% else %}
+                                    <span class="badge badge-status badge-cancelled">Cancelled</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-muted mt-1 small" style="font-size: 0.775rem;">
+                                {{ leave.start_date }} to {{ leave.end_date }} ({{ leave.duration_days }} days)
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-journal-x fs-2 text-muted opacity-50 mb-2 d-block"></i>
+                        <span class="small">No recent leave requests.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Set standard Chart.js defaults
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+        Chart.defaults.color = document.body.classList.contains('dark-mode') ? '#9ca3af' : '#475569';
+
+        // 1. Leave Usage Pie Chart
+        const pieCtx = document.getElementById('leaveUsageChart').getContext('2d');
+        const pieLabels = {{ pie_labels_json|safe }};
+        const pieData = {{ pie_data_json|safe }};
+        
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: pieLabels.length ? pieLabels : ['No Approved Leaves'],
+                datasets: [{
+                    data: pieData.length ? pieData : [1],
+                    backgroundColor: pieData.length ? ['#4f46e5', '#10b981', '#f59e0b'] : ['#e2e8f0'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 16,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // 2. Monthly Trend Chart
+        const lineCtx = document.getElementById('monthlyTrendChart').getContext('2d');
+        const trendLabels = {{ trend_labels_json|safe }};
+        const trendData = {{ trend_data_json|safe }};
+        
+        // Setup gradients
+        const gradient = lineCtx.createLinearGradient(0, 0, 0, 220);
+        gradient.addColorStop(0, 'rgba(79, 70, 229, 0.25)');
+        gradient.addColorStop(1, 'rgba(79, 70, 229, 0.00)');
+
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: trendLabels,
+                datasets: [{
+                    label: 'Leave Days Approved',
+                    data: trendData,
+                    borderColor: '#4f46e5',
+                    backgroundColor: gradient,
+                    tension: 0.35,
+                    fill: true,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#4f46e5',
+                    pointBorderColor: '#ffffff',
+                    pointHoverBackgroundColor: '#ffffff',
+                    pointHoverBorderColor: '#4f46e5',
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: document.body.classList.contains('dark-mode') ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
+                        },
+                        ticks: {
+                            stepSize: 1
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

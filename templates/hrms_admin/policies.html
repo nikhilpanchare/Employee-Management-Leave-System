@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave Policy Management - ELMS{% endblock %}
+{% block page_header %}Leave Policies{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- List Policies -->
+    <div class="col-lg-8">
+        <div class="card p-4 border h-100 shadow-sm">
+            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-file-earmark-ruled text-primary me-2 fs-5"></i> Year-wise Policies</h5>
+            
+            <div class="table-container">
+                <table class="table table-hover align-middle m-0">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Casual Leave</th>
+                            <th>Sick Leave</th>
+                            <th>Earned Leave</th>
+                            <th>Total Allocated</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if policies %}
+                            {% for policy in policies %}
+                                <tr>
+                                    <td class="fw-extrabold text-primary" style="font-size: 1.15rem;">{{ policy.year }}</td>
+                                    <td class="fw-semibold">{{ policy.casual_leave }} Days</td>
+                                    <td class="fw-semibold">{{ policy.sick_leave }} Days</td>
+                                    <td class="fw-semibold">{{ policy.earned_leave }} Days</td>
+                                    <td class="fw-extrabold text-success">
+                                        {{ policy.casual_leave|add:policy.sick_leave|add:policy.earned_leave }} Days
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="{% url 'policy_edit' policy.id %}" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></a>
+                                        <a href="{% url 'policy_delete' policy.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this policy? This will NOT delete existing user balances but will prevent future auto-allocations for this year.');"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">
+                                    <i class="bi bi-journal-x fs-2 text-muted opacity-50 mb-2 d-block"></i>
+                                    <span class="small">No policies created yet.</span>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Policy Form -->
+    <div class="col-lg-4">
+        <div class="card p-4 border h-100 shadow-sm">
+            <div class="mb-4">
+                <h5 class="fw-bold m-0 d-flex align-items-center"><i class="bi bi-plus-circle text-primary me-2 fs-5"></i> Create Policy</h5>
+                <p class="text-muted small m-0 mt-2" style="line-height: 1.4;">Balances automatically provision for all employees upon creation.</p>
+            </div>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="id_year" class="form-label">Policy Year *</label>
+                    {{ form.year }}
+                    {{ form.year.errors }}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="id_casual_leave" class="form-label">Casual Leave days *</label>
+                    {{ form.casual_leave }}
+                    {{ form.casual_leave.errors }}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="id_sick_leave" class="form-label">Sick Leave days *</label>
+                    {{ form.sick_leave }}
+                    {{ form.sick_leave.errors }}
+                </div>
+                
+                <div class="mb-4">
+                    <label for="id_earned_leave" class="form-label">Earned Leave days *</label>
+                    {{ form.earned_leave }}
+                    {{ form.earned_leave.errors }}
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-3 mt-2 shadow-sm">Save & Distribute <i class="bi bi-send ms-1"></i></button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

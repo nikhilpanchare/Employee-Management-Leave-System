@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}My Leave History - ELMS{% endblock %}
+{% block page_header %}My Leave History{% endblock %}
+
+{% block content %}
+<div class="card p-4 border">
+    <!-- Filter Form -->
+    <form method="GET" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <select name="leave_type" class="form-select">
+                <option value="">All Leave Types</option>
+                <option value="Casual" {% if request.GET.leave_type == 'Casual' %}selected{% endif %}>Casual Leave</option>
+                <option value="Sick" {% if request.GET.leave_type == 'Sick' %}selected{% endif %}>Sick Leave</option>
+                <option value="Earned" {% if request.GET.leave_type == 'Earned' %}selected{% endif %}>Earned Leave</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Pending" {% if request.GET.status == 'Pending' %}selected{% endif %}>Pending Review</option>
+                <option value="Approved by Manager" {% if request.GET.status == 'Approved by Manager' %}selected{% endif %}>Approved by Manager</option>
+                <option value="HR Approved" {% if request.GET.status == 'HR Approved' %}selected{% endif %}>HR Approved (Final)</option>
+                <option value="Rejected by Manager" {% if request.GET.status == 'Rejected by Manager' %}selected{% endif %}>Rejected by Manager</option>
+                <option value="HR Rejected" {% if request.GET.status == 'HR Rejected' %}selected{% endif %}>HR Rejected (Final)</option>
+                <option value="Cancelled" {% if request.GET.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-funnel"></i> Apply Filter
+            </button>
+        </div>
+    </form>
+
+    <!-- Data Table -->
+    <div class="table-container">
+        <table class="table table-hover align-middle m-0">
+            <thead>
+                <tr>
+                    <th>Leave Category</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                    <th>Remarks / Notes</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if page_obj %}
+                    {% for leave in page_obj %}
+                        <tr>
+                            <td class="fw-bold">{{ leave.leave_type }}</td>
+                            <td>{{ leave.start_date }}</td>
+                            <td>{{ leave.end_date }}</td>
+                            <td class="fw-semibold text-primary">{{ leave.duration_days }} Day(s)</td>
+                            <td>
+                                {% if leave.status == 'Pending' %}
+                                    <span class="badge badge-status badge-pending"><i class="bi bi-clock"></i> Pending Review</span>
+                                {% elif leave.status == 'Pending HR Approval' %}
+                                    <span class="badge badge-status badge-approved-mgr"><i class="bi bi-person-check"></i> Pending HR Approval</span>
+                                {% elif leave.status == 'HR Approved' %}
+                                    <span class="badge badge-status badge-approved-hr"><i class="bi bi-check-all"></i> Approved</span>
+                                {% elif leave.status == 'Manager Rejected' or leave.status == 'Rejected by Manager' %}
+                                    <span class="badge badge-status badge-rejected"><i class="bi bi-x-circle"></i> Mgr Rejected</span>
+                                {% elif leave.status == 'HR Rejected' %}
+                                    <span class="badge badge-status badge-rejected"><i class="bi bi-x-circle"></i> HR Rejected</span>
+                                {% else %}
+                                    <span class="badge badge-status badge-cancelled"><i class="bi bi-slash-circle"></i> Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="d-inline-block text-truncate small text-secondary" style="max-width: 150px;" title="{{ leave.reason }}">
+                                    {{ leave.reason }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if leave.manager_remarks or leave.hr_remarks %}
+                                    <div style="font-size: 0.775rem; line-height: 1.3;">
+                                        {% if leave.manager_remarks %}<span class="text-muted">Mgr:</span> <span class="text-secondary">{{ leave.manager_remarks }}</span><br>{% endif %}
+                                        {% if leave.hr_remarks %}<span class="text-muted">HR:</span> <span class="text-secondary">{{ leave.hr_remarks }}</span>{% endif %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted small">None</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if leave.status == 'Pending' or leave.status == 'Pending HR Approval' %}
+                                    {% if leave.status == 'Pending' %}
+                                        <a href="{% url 'edit_leave' leave.id %}" class="btn btn-sm btn-outline-primary me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    {% endif %}
+                                    <a href="{% url 'cancel_leave' leave.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this request?');" title="Cancel"><i class="bi bi-trash"></i></a>
+                                {% else %}
+                                    <span class="badge bg-light text-muted border py-1.5 small px-2.5">Locked</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="bi bi-journal-x fs-2 text-muted opacity-50 mb-2 d-block"></i>
+                            <span class="small">No leave requests found matching filters.</span>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center m-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link shadow-sm" href="?page={{ page_obj.previous_page_number }}{% if request.GET.leave_type %}&leave_type={{ request.GET.leave_type }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Previous</a></li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link shadow-sm" href="?page={{ num }}{% if request.GET.leave_type %}&leave_type={{ request.GET.leave_type }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link shadow-sm" href="?page={{ page_obj.next_page_number }}{% if request.GET.leave_type %}&leave_type={{ request.GET.leave_type }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

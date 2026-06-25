@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Rejected by Manager</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+        .header {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            padding: 32px;
+            text-align: center;
+            color: #ffffff;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .content {
+            padding: 32px;
+        }
+        .alert-danger {
+            background-color: #fef2f2;
+            border-left: 4px solid #ef4444;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 15px;
+            color: #991b1b;
+            line-height: 1.5;
+        }
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 32px;
+        }
+        .details-table th, .details-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .details-table th {
+            background-color: #f9fafb;
+            color: #4b5563;
+            font-weight: 600;
+            width: 35%;
+        }
+        .details-table td {
+            color: #111827;
+            font-weight: 500;
+        }
+        .btn-container {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #ef4444;
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 12px 32px;
+            font-weight: 600;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);
+        }
+        .footer {
+            background-color: #f9fafb;
+            padding: 24px;
+            text-align: center;
+            font-size: 13px;
+            color: #6b7280;
+            border-top: 1px solid #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Leave Rejected by Manager</h1>
+        </div>
+        <div class="content">
+            <div class="alert-danger">
+                The leave request submitted by <strong>{{ employee_name }}</strong> has been rejected by the Manager.
+            </div>
+            
+            <table class="details-table">
+                <tr>
+                    <th>Employee Name</th>
+                    <td>{{ employee_name }}</td>
+                </tr>
+                <tr>
+                    <th>Employee ID</th>
+                    <td>{{ employee_id }}</td>
+                </tr>
+                <tr>
+                    <th>Leave Type</th>
+                    <td>{{ leave_type }} Leave</td>
+                </tr>
+                <tr>
+                    <th>Start Date</th>
+                    <td>{{ start_date }}</td>
+                </tr>
+                <tr>
+                    <th>End Date</th>
+                    <td>{{ end_date }}</td>
+                </tr>
+                <tr>
+                    <th>Total Days</th>
+                    <td>{{ duration_days }} day(s)</td>
+                </tr>
+                <tr>
+                    <th>Rejection Remarks</th>
+                    <td>{{ manager_remarks }}</td>
+                </tr>
+                <tr>
+                    <th>Current Status</th>
+                    <td><strong style="color: #dc2626;">{{ status }}</strong></td>
+                </tr>
+            </table>
+
+            <div class="btn-container">
+                <a href="{{ login_url }}" class="btn">View Details</a>
+            </div>
+        </div>
+        <div class="footer">
+            &copy; 2026 Employee Leave Management System (ELMS). All rights reserved.
+        </div>
+    </div>
+</body>
+</html>

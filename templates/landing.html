@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ELMS - Modern Enterprise Leave Management System{% endblock %}
+
+{% block main_content %}
+<div class="auth-bg min-vh-100 d-flex flex-column justify-content-between" style="background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.07) 0%, transparent 40%), radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.07) 0%, transparent 40%), var(--bg-app);">
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg py-4 bg-transparent border-bottom" style="border-color: var(--border-color) !important;">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-gradient-primary fs-3 d-flex align-items-center" href="#">
+                <i class="bi bi-rocket-takeoff-fill me-2 text-info"></i> ELMS
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <a href="{% url 'login' %}" class="btn btn-light shadow-sm border px-4 rounded-pill">Sign In</a>
+                <a href="{% url 'register' %}" class="btn btn-primary px-4 rounded-pill">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="container my-auto py-5">
+        <div class="row align-items-center py-5">
+            <div class="col-lg-6 mb-5 mb-lg-0 text-center text-lg-start">
+                <span class="badge bg-indigo-subtle text-primary px-3 py-2 rounded-pill mb-3 fw-semibold border border-indigo-subtle" style="font-size: 0.8rem;">
+                    <i class="bi bi-stars me-1 text-info animate-pulse"></i> Next-Gen Workforce Solutions
+                </span>
+                <h1 class="display-4 fw-extrabold mb-4 text-gradient-primary" style="line-height: 1.15; letter-spacing: -0.02em;">
+                    Simplify Leave Tracking For Your Organization
+                </h1>
+                <p class="lead text-secondary mb-4 fs-5" style="line-height: 1.6;">
+                    Empower your workforce with a modern, automated leave management platform. Speed up approvals, audit policy compliance, and monitor balances in real-time.
+                </p>
+                <div class="d-flex flex-column flex-sm-row justify-content-center justify-content-lg-start gap-3">
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow-lg">
+                        Create Free Account <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <a href="{% url 'login' %}" class="btn btn-light border btn-lg px-5 py-3 rounded-pill shadow-sm">
+                        Employee Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <!-- Premium Glass Card Feature Flow -->
+                <div class="p-5 glass-card position-relative overflow-hidden mx-auto shadow-lg" style="max-width: 520px; border-radius: var(--border-radius-xl);">
+                    <div class="bg-primary text-white rounded-circle p-4 d-inline-flex mb-4 shadow-lg" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;">
+                        <i class="bi bi-calendar2-check-fill fs-2"></i>
+                    </div>
+                    <h3 class="fw-bold mb-3 text-gradient-primary">Multi-Level Approval Flow</h3>
+                    <p class="text-secondary small mb-4" style="line-height: 1.5;">
+                        Configure custom pipelines where requests flow seamlessly from employees to direct managers for initial reviews, followed by final sign-offs and auto deductions by HR.
+                    </p>
+                    
+                    <!-- Flow Steps -->
+                    <div class="d-flex flex-column gap-3 mt-4 text-start">
+                        <div class="p-3 rounded-3 bg-light-subtle border d-flex align-items-center gap-3" style="border-color: var(--border-color) !important;">
+                            <span class="badge bg-warning-subtle text-warning rounded-circle p-2"><i class="bi bi-clock-history"></i></span>
+                            <div>
+                                <div class="fw-bold small text-primary">1. Employee Submits</div>
+                                <div class="text-muted small" style="font-size: 0.725rem;">Leaves are validated against policy rules.</div>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-3 bg-light-subtle border d-flex align-items-center gap-3" style="border-color: var(--border-color) !important;">
+                            <span class="badge bg-info-subtle text-info rounded-circle p-2"><i class="bi bi-person-check"></i></span>
+                            <div>
+                                <div class="fw-bold small text-primary">2. Manager Approves</div>
+                                <div class="text-muted small" style="font-size: 0.725rem;">Managers review balance reports and logs.</div>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-3 bg-light-subtle border d-flex align-items-center gap-3" style="border-color: var(--border-color) !important;">
+                            <span class="badge bg-success-subtle text-success rounded-circle p-2"><i class="bi bi-check-all"></i></span>
+                            <div>
+                                <div class="fw-bold small text-primary">3. HR Sign-Off</div>
+                                <div class="text-muted small" style="font-size: 0.725rem;">Final balance deduction and logging occurs automatically.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Features Section -->
+    <div class="bg-white border-top py-5" style="background-color: var(--bg-card) !important; border-color: var(--border-color) !important;">
+        <div class="container py-5">
+            <div class="text-center mb-5">
+                <span class="text-uppercase tracking-wider text-primary fw-bold small">Enterprise Modules</span>
+                <h2 class="fw-extrabold mt-2 text-gradient-primary">Engineered For Dynamic Workforces</h2>
+                <p class="text-secondary max-w-md mx-auto small">Everything you need to handle company time-off, rosters, notifications, and audits.</p>
+            </div>
+            
+            <div class="row g-4 mt-2">
+                <!-- Feature 1 -->
+                <div class="col-md-4">
+                    <div class="card p-4 h-100 shadow-sm border" style="border-radius: var(--border-radius-lg);">
+                        <div class="stat-icon bg-indigo-subtle text-primary mb-3">
+                            <i class="bi bi-columns-gap"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Dedicated Dashboards</h5>
+                        <p class="text-secondary small" style="line-height: 1.5;">Custom views for Employees to track statistics, Managers to overlook departments, and HR to control directories.</p>
+                    </div>
+                </div>
+                <!-- Feature 2 -->
+                <div class="col-md-4">
+                    <div class="card p-4 h-100 shadow-sm border" style="border-radius: var(--border-radius-lg);">
+                        <div class="stat-icon bg-success-subtle text-success mb-3">
+                            <i class="bi bi-envelope-check"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Automated Notifications</h5>
+                        <p class="text-secondary small" style="line-height: 1.5;">Robust SMTP delivery system with automatic retry logic ensuring prompt updates on applications, reviews, and updates.</p>
+                    </div>
+                </div>
+                <!-- Feature 3 -->
+                <div class="col-md-4">
+                    <div class="card p-4 h-100 shadow-sm border" style="border-radius: var(--border-radius-lg);">
+                        <div class="stat-icon bg-warning-subtle text-warning mb-3">
+                            <i class="bi bi-sliders2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Granular Policy Audits</h5>
+                        <p class="text-secondary small" style="line-height: 1.5;">Customize policy rules, default allowances, department caps, and review audit trails dynamically in real-time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Benefits Section -->
+    <div class="py-5" style="background-color: var(--bg-app);">
+        <div class="container py-5">
+            <div class="text-center mb-5">
+                <span class="text-uppercase tracking-wider text-primary fw-bold small">Why Choose Us</span>
+                <h2 class="fw-extrabold mt-2 text-gradient-primary">Designed for Modern HR Operations</h2>
+            </div>
+            
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <div class="d-flex gap-4 mb-4">
+                        <div class="bg-primary text-white rounded-circle p-3 d-flex align-items-center justify-content-center shadow" style="width: 56px; height: 56px; flex-shrink: 0;">
+                            <i class="bi bi-shield-lock-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Secure & Compliant</h5>
+                            <p class="text-secondary small" style="line-height: 1.4;">Encryption of credentials via secure environments (.env) and secure tokens validation on password resets.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-4 mb-4">
+                        <div class="bg-info text-white rounded-circle p-3 d-flex align-items-center justify-content-center shadow" style="width: 56px; height: 56px; flex-shrink: 0;">
+                            <i class="bi bi-graph-up fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Visual Analytics</h5>
+                            <p class="text-secondary small" style="line-height: 1.4;">Rich interactive charts detailing company trends, department statistics, and category usage breakdowns.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-4">
+                        <div class="bg-success text-white rounded-circle p-3 d-flex align-items-center justify-content-center shadow" style="width: 56px; height: 56px; flex-shrink: 0;">
+                            <i class="bi bi-device-ssd-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Fast & Lightweight</h5>
+                            <p class="text-secondary small" style="line-height: 1.4;">Fully responsive lightweight layout that loads under a second, optimized for mobile screens.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card p-4 border shadow-sm">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-chat-quote-fill text-primary me-2"></i> Client Testimonials</h5>
+                        <div class="d-flex gap-3 align-items-center mb-3">
+                            <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 44px; height: 44px;">
+                                SH
+                            </div>
+                            <div>
+                                <div class="fw-bold small">Sarah Henderson</div>
+                                <div class="text-muted" style="font-size: 0.725rem;">Director of HR, TechCorp</div>
+                            </div>
+                        </div>
+                        <p class="text-secondary small italic mb-0" style="line-height: 1.5;">
+                            "Transitioning to ELMS eliminated all the administrative friction surrounding our quarterly leaves. Our managers approve requests instantly, and notifications keep everyone informed without effort."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact & Feedback Section -->
+    <div class="bg-white border-top py-5" style="background-color: var(--bg-card) !important; border-color: var(--border-color) !important;">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-7 text-center">
+                    <h2 class="fw-extrabold text-gradient-primary">Interested in a Demo?</h2>
+                    <p class="text-secondary mb-4 small">Leave your query below and our enterprise relations team will get in touch with you within 24 hours.</p>
+                    
+                    <form class="text-start mt-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="floatingName" placeholder="John Doe">
+                                    <label for="floatingName">Full Name</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control" id="floatingEmail" placeholder="name@example.com">
+                                    <label for="floatingEmail">Work Email</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <textarea class="form-control" placeholder="Leave your message here" id="floatingTextarea" style="height: 120px"></textarea>
+                                    <label for="floatingTextarea">Your Message</label>
+                                </div>
+                            </div>
+                            <div class="col-12 text-center mt-4">
+                                <button type="button" class="btn btn-primary btn-lg rounded-pill px-5">Submit Request</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-5 border-top" style="background-color: var(--bg-sidebar); border-color: rgba(255,255,255,0.06) !important;">
+        <div class="container">
+            <div class="row text-white mb-4">
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <h4 class="fw-bold text-gradient-primary mb-3"><i class="bi bi-rocket-takeoff-fill me-2 text-info"></i> ELMS</h4>
+                    <p class="text-muted small" style="line-height: 1.5;">Enterprise-grade HRMS designed to simplify, automate, and audits employee leave operations globally.</p>
+                </div>
+                <div class="col-6 col-lg-4 mb-4 mb-lg-0">
+                    <h6 class="fw-bold mb-3 text-white">Product</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none hover:text-white">Features</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none hover:text-white">Security</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none hover:text-white">Enterprise Plans</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-4">
+                    <h6 class="fw-bold mb-3 text-white">Company</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none hover:text-white">About Us</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none hover:text-white">Privacy Policy</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted text-decoration-none hover:text-white">Support Helpdesk</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center text-muted small border-top pt-4" style="border-color: rgba(255,255,255,0.06) !important;">
+                &copy; 2026 ELMS Portal. All rights reserved. Made with &hearts; for Enterprise People Operations.
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}

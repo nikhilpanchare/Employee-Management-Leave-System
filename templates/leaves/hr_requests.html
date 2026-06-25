@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave Requests Review - ELMS{% endblock %}
+{% block page_header %}Admin Leave Review{% endblock %}
+
+{% block content %}
+<div class="card p-4 border shadow-sm">
+    <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-clock-history text-primary me-2 fs-4"></i> Requests Pending HR Approval</h5>
+
+    <div class="table-container">
+        <table class="table table-hover align-middle m-0">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Leave Category</th>
+                    <th>Dates Range</th>
+                    <th>Duration</th>
+                    <th>Manager Approval</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if page_obj %}
+                    {% for leave in page_obj %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if leave.employee.profile_photo %}
+                                        <img src="{{ leave.employee.profile_photo.url }}" class="rounded-circle me-3 border" width="36" height="36" style="object-fit: cover;">
+                                    {% else %}
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" style="width: 36px; height: 36px; font-size: 0.8rem;">
+                                            {{ leave.employee.first_name|slice:":1" }}{{ leave.employee.last_name|slice:":1" }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold text-primary" style="font-size: 0.9rem;">{{ leave.employee.full_name }}</div>
+                                        <div class="text-muted" style="font-size: 0.725rem;">ID: {{ leave.employee.employee_id|default:"N/A" }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="fw-semibold">{{ leave.employee.department.name|default:"No Department" }}</td>
+                            <td class="fw-bold">{{ leave.leave_type }}</td>
+                            <td class="small text-secondary">{{ leave.start_date }} to {{ leave.end_date }}</td>
+                            <td class="fw-bold text-primary">{{ leave.duration_days }} Day(s)</td>
+                            <td>
+                                {% if leave.approved_by_manager %}
+                                    <span class="text-success small fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Approved by {{ leave.approved_by_manager.first_name }}</span>
+                                {% else %}
+                                    <span class="text-muted small"><i class="bi bi-dash-circle me-1"></i> Bypassed (No Mgr)</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'hr_review' leave.id %}" class="btn btn-sm btn-primary rounded-pill px-4">Review</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-clipboard-x fs-2 text-muted opacity-50 mb-2 d-block"></i>
+                            <span class="small">No leave requests are currently pending HR review.</span>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center m-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link shadow-sm" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link shadow-sm" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link shadow-sm" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

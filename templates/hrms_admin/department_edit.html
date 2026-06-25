@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Department - ELMS{% endblock %}
+{% block page_header %}Edit Department{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card p-4 border shadow-sm">
+            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-pencil-square text-primary me-2 fs-4"></i> Edit Department: {{ dept.name }}</h5>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="id_name" class="form-label">Department Name</label>
+                    {{ form.name }}
+                    {{ form.name.errors }}
+                </div>
+                
+                <div class="mb-4">
+                    <label for="id_code" class="form-label">Department Code</label>
+                    {{ form.code }}
+                    {{ form.code.errors }}
+                </div>
+                
+                <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top" style="border-color: var(--border-color);">
+                    <a href="{% url 'department_list' %}" class="btn btn-light border px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

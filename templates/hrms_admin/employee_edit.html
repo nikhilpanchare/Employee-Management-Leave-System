@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Employee - ELMS{% endblock %}
+{% block page_header %}Edit Employee Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card p-4 border shadow-sm">
+            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-person-fill-gear text-primary me-2 fs-4"></i> Edit Employee: {{ employee.full_name }}</h5>
+            
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger shadow-sm mb-4" style="border-radius: var(--border-radius-md);">
+                        {% for error in form.non_field_errors %}
+                            <div class="small fw-semibold"><i class="bi bi-exclamation-triangle me-2"></i> {{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_first_name" class="form-label">First Name *</label>
+                        {{ form.first_name }}
+                        {{ form.first_name.errors }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="id_last_name" class="form-label">Last Name *</label>
+                        {{ form.last_name }}
+                        {{ form.last_name.errors }}
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_email" class="form-label">Email Address *</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="id_phone_number" class="form-label">Phone Number</label>
+                        {{ form.phone_number }}
+                        {{ form.phone_number.errors }}
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_role" class="form-label">Role *</label>
+                        {{ form.role }}
+                        {{ form.role.errors }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="id_designation" class="form-label">Designation</label>
+                        {{ form.designation }}
+                        {{ form.designation.errors }}
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_department" class="form-label">Department</label>
+                        {{ form.department }}
+                        {{ form.department.errors }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="id_manager" class="form-label">Reporting Manager</label>
+                        {{ form.manager }}
+                        {{ form.manager.errors }}
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_joining_date" class="form-label">Joining Date</label>
+                        {{ form.joining_date }}
+                        {{ form.joining_date.errors }}
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label for="id_profile_photo" class="form-label">Profile Photo</label>
+                        {{ form.profile_photo }}
+                        {{ form.profile_photo.errors }}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top" style="border-color: var(--border-color);">
+                    <a href="{% url 'employee_list' %}" class="btn btn-light border px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

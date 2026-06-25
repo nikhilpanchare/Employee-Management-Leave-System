@@ -1,0 +1,245 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ELMS - Premium HRMS{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    
+    <!-- Toast Messages -->
+    <div class="toast-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast show align-items-center text-white bg-{{ message.tags|default:'primary' }} border-0 mb-2 toast-alert shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    {% if not hide_navigation %}
+    <div class="wrapper">
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar">
+            <div class="w-100">
+                <div class="sidebar-header d-flex align-items-center justify-content-between">
+                    <a href="{% url 'dashboard_routing' %}" class="text-white text-decoration-none d-flex align-items-center">
+                        <i class="bi bi-rocket-takeoff-fill text-info me-2 fs-4"></i>
+                        <span class="fw-bold tracking-tight fs-4">ELMS</span>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-2" style="font-size: 0.65rem; padding: 3px 6px;">PRO</span>
+                    </a>
+                    <button type="button" id="sidebarCollapseMobile" class="btn btn-link text-white d-lg-none p-0">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                <ul class="list-unstyled components">
+                    {% if request.user.role == 'EMPLOYEE' %}
+                        <li class="{% if request.resolver_match.url_name == 'employee_dashboard' %}active{% endif %}">
+                            <a href="{% url 'employee_dashboard' %}"><i class="bi bi-columns-gap"></i> Dashboard</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'apply_leave' %}active{% endif %}">
+                            <a href="{% url 'apply_leave' %}"><i class="bi bi-plus-circle"></i> Apply Leave</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'leave_history' %}active{% endif %}">
+                            <a href="{% url 'leave_history' %}"><i class="bi bi-clock-history"></i> Leave History</a>
+                        </li>
+                    {% elif request.user.role == 'MANAGER' %}
+                        <li class="{% if request.resolver_match.url_name == 'manager_dashboard' %}active{% endif %}">
+                            <a href="{% url 'manager_dashboard' %}"><i class="bi bi-columns-gap"></i> Dashboard</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'apply_leave' %}active{% endif %}">
+                            <a href="{% url 'apply_leave' %}"><i class="bi bi-plus-circle"></i> Apply Leave</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'leave_history' %}active{% endif %}">
+                            <a href="{% url 'leave_history' %}"><i class="bi bi-clock-history"></i> Leave History</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'team_requests_list' %}active{% endif %}">
+                            <a href="{% url 'team_requests_list' %}"><i class="bi bi-people-fill"></i> Team Requests</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'reports_and_analytics' %}active{% endif %}">
+                            <a href="{% url 'reports_and_analytics' %}"><i class="bi bi-activity"></i> Team Analytics</a>
+                        </li>
+                    {% elif request.user.role == 'HR' %}
+                        <li class="{% if request.resolver_match.url_name == 'hr_dashboard' %}active{% endif %}">
+                            <a href="{% url 'hr_dashboard' %}"><i class="bi bi-columns-gap"></i> Dashboard</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'apply_leave' %}active{% endif %}">
+                            <a href="{% url 'apply_leave' %}"><i class="bi bi-plus-circle"></i> Apply Leave</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'leave_history' %}active{% endif %}">
+                            <a href="{% url 'leave_history' %}"><i class="bi bi-clock-history"></i> Leave History</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'employee_list' %}active{% endif %}">
+                            <a href="{% url 'employee_list' %}"><i class="bi bi-person-fill-gear"></i> Employees</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'department_list' %}active{% endif %}">
+                            <a href="{% url 'department_list' %}"><i class="bi bi-building"></i> Departments</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'policy_list' %}active{% endif %}">
+                            <a href="{% url 'policy_list' %}"><i class="bi bi-file-ruled"></i> Leave Policies</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'hr_requests_list' %}active{% endif %}">
+                            <a href="{% url 'hr_requests_list' %}"><i class="bi bi-check-all"></i> Leave Requests</a>
+                        </li>
+                        <li class="{% if request.resolver_match.url_name == 'reports_and_analytics' %}active{% endif %}">
+                            <a href="{% url 'reports_and_analytics' %}"><i class="bi bi-graph-up"></i> Reports & Audit</a>
+                        </li>
+                    {% endif %}
+
+                    <li class="{% if request.resolver_match.url_name == 'notification_center' %}active{% endif %}">
+                        <a href="{% url 'notification_center' %}">
+                            <i class="bi bi-bell"></i> Notifications
+                            {% if unread_notifications_count > 0 %}
+                                <span class="badge bg-danger rounded-pill ms-auto" style="font-size: 0.7rem; padding: 4px 8px;">{{ unread_notifications_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="{% if request.resolver_match.url_name == 'profile_settings' %}active{% endif %}">
+                        <a href="{% url 'profile_settings' %}"><i class="bi bi-person-circle"></i> Profile Settings</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'logout' %}" class="text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Sidebar Footer User Profile Card -->
+            <div class="sidebar-user-card">
+                <div class="d-flex align-items-center">
+                    {% if request.user.profile_photo %}
+                        <img src="{{ request.user.profile_photo.url }}" class="rounded-circle border border-secondary" width="40" height="40" style="object-fit: cover;">
+                    {% else %}
+                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold border border-secondary" style="width: 40px; height: 40px; font-size: 0.9rem;">
+                            {{ request.user.first_name|slice:":1" }}{{ request.user.last_name|slice:":1" }}
+                        </div>
+                    {% endif %}
+                    <div class="ms-3 overflow-hidden">
+                        <div class="fw-semibold text-white text-truncate" style="font-size: 0.875rem;">{{ request.user.first_name }} {{ request.user.last_name }}</div>
+                        <div class="text-muted text-truncate" style="font-size: 0.725rem;">{{ request.user.get_role_display }}</div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <!-- Glassmorphic Top Header -->
+            <nav class="navbar navbar-expand-lg navbar-top d-flex align-items-center justify-content-between mb-4">
+                <div class="d-flex align-items-center">
+                    <button type="button" id="sidebarCollapse" class="btn btn-light d-none d-lg-block me-3 shadow-sm border">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <button type="button" id="sidebarCollapseMobile" class="btn btn-light d-lg-none me-3 shadow-sm border">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h5 class="m-0 fw-bold d-none d-sm-block text-gradient-primary">{% block page_header %}Dashboard{% endblock %}</h5>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Modern Search Bar -->
+                    <div class="search-bar-wrapper d-none d-md-block">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" placeholder="Search anything...">
+                    </div>
+
+                    <!-- Theme Toggle -->
+                    <button type="button" class="theme-toggle-btn shadow-sm" id="themeToggle" title="Toggle Theme">
+                        <i class="bi bi-moon-fill"></i>
+                    </button>
+
+                    <!-- Notifications Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn btn-light p-0 position-relative d-flex align-items-center justify-content-center shadow-sm border" type="button" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="width: 40px; height: 40px; border-radius: 50%;">
+                            <i class="bi bi-bell fs-5 text-secondary"></i>
+                            {% if unread_notifications_count > 0 %}
+                                <span class="position-absolute top-2 start-65 translate-middle p-1.5 bg-danger border border-light rounded-circle">
+                                    <span class="visually-hidden">New alerts</span>
+                                </span>
+                            {% endif %}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-0" aria-labelledby="notifDropdown" style="width: 320px; border-radius: var(--border-radius-lg); overflow: hidden;">
+                            <li class="bg-primary text-white p-3 d-flex justify-content-between align-items-center">
+                                <span class="fw-bold fs-6">Notifications</span>
+                                <a href="{% url 'notification_center' %}?mark_all_read=true" class="text-white text-decoration-none small fw-semibold" style="font-size: 0.775rem;">Mark all read</a>
+                            </li>
+                            <div style="max-height: 280px; overflow-y: auto;">
+                                {% if recent_notifications %}
+                                    {% for notif in recent_notifications %}
+                                        <li>
+                                            <a class="dropdown-item py-2 px-3 border-bottom {% if not notif.is_read %}bg-light-subtle{% endif %}" href="{% url 'notification_center' %}" style="border-color: var(--border-color);">
+                                                <div class="fw-semibold text-truncate" style="font-size: 0.85rem;">{{ notif.title }}</div>
+                                                <div class="text-secondary text-wrap text-muted" style="font-size: 0.75rem; line-height: 1.3;">{{ notif.message }}</div>
+                                                <div class="text-muted mt-1 small" style="font-size: 0.65rem;"><i class="bi bi-clock me-1"></i> {{ notif.created_at|timesince }} ago</div>
+                                            </a>
+                                        </li>
+                                    {% endfor %}
+                                {% else %}
+                                    <li class="p-4 text-center text-muted">
+                                        <i class="bi bi-bell-slash fs-2 mb-2 d-block text-secondary opacity-50"></i>
+                                        <span class="small">No new notifications</span>
+                                    </li>
+                                {% endif %}
+                            </div>
+                            <li class="text-center bg-light border-top" style="border-color: var(--border-color);">
+                                <a href="{% url 'notification_center' %}" class="dropdown-item py-2.5 text-primary fw-bold text-center small" style="font-size: 0.8rem;">View All Notifications</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- User Quick Menu -->
+                    <div class="dropdown">
+                        <button class="btn p-0 border-0 d-flex align-items-center" type="button" id="userMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            {% if request.user.profile_photo %}
+                                <img src="{{ request.user.profile_photo.url }}" class="rounded-circle border shadow-sm" width="38" height="38" style="object-fit: cover;">
+                            {% else %}
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 38px; height: 38px; font-size: 0.85rem;">
+                                    {{ request.user.first_name|slice:":1" }}{{ request.user.last_name|slice:":1" }}
+                                </div>
+                            {% endif %}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" aria-labelledby="userMenuDropdown" style="border-radius: var(--border-radius-md); width: 220px; overflow: hidden; border: 1px solid var(--border-color) !important;">
+                            <li class="px-3 py-2.5 border-bottom" style="border-color: var(--border-color);">
+                                <div class="fw-bold text-truncate" style="font-size: 0.875rem;">{{ request.user.first_name }} {{ request.user.last_name }}</div>
+                                <div class="text-muted text-truncate" style="font-size: 0.75rem;">{{ request.user.email }}</div>
+                            </li>
+                            <li><a class="dropdown-item py-2 fs-6 small" href="{% url 'profile_settings' %}"><i class="bi bi-person me-2 text-secondary"></i> My Profile</a></li>
+                            <li><a class="dropdown-item py-2 fs-6 small" href="{% url 'apply_leave' %}"><i class="bi bi-calendar-plus me-2 text-secondary"></i> Apply Leave</a></li>
+                            <li><hr class="dropdown-divider my-1" style="border-color: var(--border-color);"></li>
+                            <li><a class="dropdown-item py-2 text-danger fs-6 small" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Page Content -->
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    {% else %}
+        {% block main_content %}{% endblock %}
+    {% endif %}
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'js/dashboard.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

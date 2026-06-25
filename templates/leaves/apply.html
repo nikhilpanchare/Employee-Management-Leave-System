@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Leave Request{% else %}Apply For Leave{% endif %} - ELMS{% endblock %}
+{% block page_header %}{% if is_edit %}Edit Leave Request{% else %}Apply For Leave{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Form Card -->
+    <div class="col-lg-8">
+        <div class="card p-4 border">
+            <h5 class="fw-bold mb-4 d-flex align-items-center">
+                <i class="bi bi-file-earmark-text text-primary me-2 fs-4"></i>
+                {% if is_edit %}Update your pending request{% else %}Enter Leave Details{% endif %}
+            </h5>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger shadow-sm mb-4" style="border-radius: var(--border-radius-md);">
+                        {% for error in form.non_field_errors %}
+                            <div class="small fw-semibold"><i class="bi bi-exclamation-triangle me-2"></i> {{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_leave_type" class="form-label">Leave Type *</label>
+                        {{ form.leave_type }}
+                        {{ form.leave_type.errors }}
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Calculated Duration</label>
+                        <div class="form-control bg-indigo-subtle fw-bold text-primary border-0 d-flex align-items-center" id="calculated_duration" style="height: 50px;">
+                            0 Days
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="id_start_date" class="form-label">Start Date *</label>
+                        {{ form.start_date }}
+                        {{ form.start_date.errors }}
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="id_end_date" class="form-label">End Date *</label>
+                        {{ form.end_date }}
+                        {{ form.end_date.errors }}
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="id_reason" class="form-label">Reason *</label>
+                    {{ form.reason }}
+                    {{ form.reason.errors }}
+                </div>
+                
+                <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top" style="border-color: var(--border-color);">
+                    <a href="{% url 'leave_history' %}" class="btn btn-light border px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5">
+                        {% if is_edit %}Save Changes{% else %}Submit Request{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Balance Information Sidebar -->
+    <div class="col-lg-4">
+        <div class="card p-4 border mb-4">
+            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-info-circle text-primary me-2 fs-5"></i> Available Allowances</h5>
+            <div class="list-group list-group-flush">
+                <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-3 border-bottom" style="border-color: var(--border-color);">
+                    <div>
+                        <div class="fw-bold" style="font-size: 0.9rem;">Casual Leave</div>
+                        <small class="text-muted">Year Allowance: 12 days</small>
+                    </div>
+                    <span class="badge bg-primary text-white rounded-pill px-3 py-2" style="font-size: 0.85rem;">{{ balance.casual_leave_remaining }}</span>
+                </div>
+                <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-3 border-bottom" style="border-color: var(--border-color);">
+                    <div>
+                        <div class="fw-bold text-success" style="font-size: 0.9rem;">Sick Leave</div>
+                        <small class="text-muted">Year Allowance: 10 days</small>
+                    </div>
+                    <span class="badge bg-success text-white rounded-pill px-3 py-2" style="font-size: 0.85rem;">{{ balance.sick_leave_remaining }}</span>
+                </div>
+                <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-3 border-0">
+                    <div>
+                        <div class="fw-bold text-warning" style="font-size: 0.9rem;">Earned Leave</div>
+                        <small class="text-muted">Year Allowance: 15 days</small>
+                    </div>
+                    <span class="badge bg-warning text-white rounded-pill px-3 py-2" style="font-size: 0.85rem;">{{ balance.earned_leave_remaining }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card p-4 bg-light border-0 shadow-sm text-secondary" style="border-radius: var(--border-radius-lg);">
+            <h6 class="fw-bold text-primary d-flex align-items-center"><i class="bi bi-lightbulb-fill text-warning me-2"></i> Review Policy Notice</h6>
+            <p class="small m-0 mt-2" style="line-height: 1.5;">Leave requests are validated automatically. Active requests can be edited or cancelled while they are in 'Pending' status. Once approved by your manager and signed off by HR, your balance will be deducted.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

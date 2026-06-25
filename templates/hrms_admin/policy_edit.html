@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Leave Policy - ELMS{% endblock %}
+{% block page_header %}Edit Leave Policy{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card p-4 border shadow-sm">
+            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-pencil-square text-primary me-2 fs-4"></i> Edit Policy for Year: {{ policy.year }}</h5>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="id_year" class="form-label">Policy Year</label>
+                    {{ form.year }}
+                    {{ form.year.errors }}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="id_casual_leave" class="form-label">Casual Leave days</label>
+                    {{ form.casual_leave }}
+                    {{ form.casual_leave.errors }}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="id_sick_leave" class="form-label">Sick Leave days</label>
+                    {{ form.sick_leave }}
+                    {{ form.sick_leave.errors }}
+                </div>
+                
+                <div class="mb-4">
+                    <label for="id_earned_leave" class="form-label">Earned Leave days</label>
+                    {{ form.earned_leave }}
+                    {{ form.earned_leave.errors }}
+                </div>
+                
+                <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top" style="border-color: var(--border-color);">
+                    <a href="{% url 'policy_list' %}" class="btn btn-light border px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
