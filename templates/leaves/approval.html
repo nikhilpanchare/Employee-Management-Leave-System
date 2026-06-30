@@ -1,81 +1,112 @@
 {% extends 'base.html' %}
 
-{% block title %}Review Leave Request - ELMS{% endblock %}
+{% block title %}Review Leave Request — ELMS{% endblock %}
 {% block page_header %}Review Leave Request{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-lg-10">
-        <div class="card p-4 border shadow-sm">
-            <h4 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-file-earmark-person text-primary me-2 fs-4"></i> Leave Request Details</h4>
-            
-            <div class="row g-4 mb-4">
+    <div class="col-xl-9">
+
+        <!-- ── Request Header Card ──────────────────────── -->
+        <div class="card p-4 border mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h5 class="fw-700 m-0 d-flex align-items-center gap-2">
+                    <span style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="bi bi-file-earmark-person-fill" style="color:#10B981;font-size:0.9rem;"></i>
+                    </span>
+                    Leave Request Details
+                </h5>
+                <a href="{% if review_role == 'HR' %}{% url 'hr_requests_list' %}{% else %}{% url 'team_requests_list' %}{% endif %}" class="btn btn-light border rounded-pill px-3" style="font-size:0.825rem;">
+                    <i class="bi bi-arrow-left me-2"></i>Back
+                </a>
+            </div>
+
+            <!-- Employee & Duration Side-by-Side -->
+            <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                    <div class="p-3 bg-light rounded-3 h-100 border" style="border-color: var(--border-color) !important;">
-                        <h6 class="text-muted fw-bold small mb-2" style="text-transform: uppercase; letter-spacing: 0.05em;">Employee Information</h6>
-                        <div class="d-flex align-items-center mt-2">
+                    <div style="background:var(--bg-app);border:1px solid var(--border-color);border-radius:var(--border-radius-lg);padding:20px;">
+                        <div class="fw-700 text-uppercase mb-3" style="font-size:0.65rem;letter-spacing:0.1em;color:var(--text-muted);">Employee Information</div>
+                        <div class="d-flex align-items-center gap-3">
                             {% if leave.employee.profile_photo %}
-                                <img src="{{ leave.employee.profile_photo.url }}" class="rounded-circle me-3 border shadow-sm" width="48" height="48" style="object-fit: cover;">
+                                <img src="{{ leave.employee.profile_photo.url }}" class="rounded-circle" width="52" height="52" style="object-fit:cover;border:3px solid var(--primary-light);">
                             {% else %}
-                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 border shadow-sm" style="width: 48px; height: 48px; font-size: 1rem;">
+                                <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#10B981,#8B5CF6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:#fff;flex-shrink:0;">
                                     {{ leave.employee.first_name|slice:":1" }}{{ leave.employee.last_name|slice:":1" }}
                                 </div>
                             {% endif %}
                             <div>
-                                <h5 class="fw-bold text-primary m-0" style="font-size: 1.05rem;">{{ leave.employee.full_name }}</h5>
-                                <span class="text-secondary small">{{ leave.employee.designation }} &bull; {{ leave.employee.department.name|default:"No Department" }}</span>
+                                <div class="fw-800" style="font-size:1rem;color:var(--text-primary);">{{ leave.employee.full_name }}</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);">{{ leave.employee.designation }} &bull; {{ leave.employee.department.name|default:"No Department" }}</div>
+                                <div style="font-size:0.75rem;color:var(--text-muted);">ID: {{ leave.employee.employee_id|default:"N/A" }}</div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <div class="p-3 bg-light rounded-3 h-100 border" style="border-color: var(--border-color) !important;">
-                        <h6 class="text-muted fw-bold small mb-2" style="text-transform: uppercase; letter-spacing: 0.05em;">Requested Duration</h6>
-                        <div class="mt-2">
-                            <h4 class="fw-extrabold text-primary m-0">{{ leave.duration_days }} <span class="fs-6 fw-normal text-muted">Day(s)</span></h4>
-                            <span class="text-secondary small"><i class="bi bi-calendar3 me-1"></i> {{ leave.start_date }} to {{ leave.end_date }}</span>
+                    <div style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.2);border-radius:var(--border-radius-lg);padding:20px;">
+                        <div class="fw-700 text-uppercase mb-3" style="font-size:0.65rem;letter-spacing:0.1em;color:var(--text-muted);">Requested Duration</div>
+                        <div class="fw-900 mb-1" style="font-size:2rem;letter-spacing:-0.03em;color:#10B981;">
+                            {{ leave.duration_days }}<span class="fw-400 ms-1" style="font-size:1rem;color:var(--text-muted);">Day(s)</span>
+                        </div>
+                        <div style="font-size:0.875rem;color:var(--text-secondary);">
+                            <i class="bi bi-calendar3 me-2" style="color:#10B981;"></i>{{ leave.start_date }} &mdash; {{ leave.end_date }}
                         </div>
                     </div>
                 </div>
             </div>
-            
+
+            <!-- Leave Type & Reason -->
             <div class="mb-4">
-                <h6 class="text-muted fw-bold small mb-2" style="text-transform: uppercase; letter-spacing: 0.05em;">Leave Category</h6>
-                <span class="badge bg-primary text-white rounded-pill px-3 py-2" style="font-size: 0.85rem;">{{ leave.leave_type }} Leave</span>
+                <div class="fw-700 text-uppercase mb-2" style="font-size:0.65rem;letter-spacing:0.1em;color:var(--text-muted);">Leave Category</div>
+                <span class="badge rounded-pill px-4 py-2 fw-700" style="font-size:0.85rem;
+                    {% if leave.leave_type == 'Casual' %}background:rgba(139,92,246,0.1);color:#8B5CF6;border:1px solid rgba(139,92,246,0.25);
+                    {% elif leave.leave_type == 'Sick' %}background:rgba(16,185,129,0.1);color:#10B981;border:1px solid rgba(16,185,129,0.25);
+                    {% else %}background:rgba(245,158,11,0.1);color:#F59E0B;border:1px solid rgba(245,158,11,0.25);{% endif %}">
+                    {{ leave.leave_type }} Leave
+                </span>
             </div>
 
             <div class="mb-4">
-                <h6 class="text-muted fw-bold small mb-2" style="text-transform: uppercase; letter-spacing: 0.05em;">Reason for Time-off</h6>
-                <div class="p-3 rounded-3 text-secondary border bg-light-subtle" style="white-space: pre-wrap; font-size: 0.95rem; line-height: 1.5; border-color: var(--border-color) !important;">{{ leave.reason }}</div>
+                <div class="fw-700 text-uppercase mb-2" style="font-size:0.65rem;letter-spacing:0.1em;color:var(--text-muted);">Reason for Time-Off</div>
+                <div style="background:var(--bg-app);border:1px solid var(--border-color);border-radius:var(--border-radius-md);padding:16px;font-size:0.9rem;color:var(--text-secondary);line-height:1.7;white-space:pre-wrap;">{{ leave.reason }}</div>
             </div>
 
+            <!-- Manager remarks (visible to HR only) -->
             {% if leave.manager_remarks and review_role == 'HR' %}
-                <div class="mb-4 p-3 bg-light-subtle border-start border-primary border-4 rounded-end shadow-sm" style="border-color: var(--border-color) !important;">
-                    <h6 class="fw-bold mb-1 text-primary d-flex align-items-center"><i class="bi bi-chat-left-text me-2"></i> Manager Remarks</h6>
-                    <p class="m-0 text-secondary italic small" style="line-height: 1.4;">"{{ leave.manager_remarks }}"</p>
-                    <div class="text-muted mt-2" style="font-size: 0.725rem;">Approved by: {{ leave.approved_by_manager.full_name }}</div>
+                <div class="mb-4" style="background:rgba(139,92,246,0.05);border:1px solid rgba(139,92,246,0.2);border-left:4px solid #8B5CF6;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:16px;">
+                    <div class="fw-700 mb-2 d-flex align-items-center gap-2" style="font-size:0.825rem;color:#8B5CF6;">
+                        <i class="bi bi-chat-left-quote-fill"></i> Manager Remarks
+                    </div>
+                    <p class="m-0" style="font-size:0.875rem;color:var(--text-secondary);font-style:italic;line-height:1.6;">"{{ leave.manager_remarks }}"</p>
+                    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;">
+                        <i class="bi bi-person-check me-1"></i>Approved by: <strong>{{ leave.approved_by_manager.full_name }}</strong>
+                    </div>
                 </div>
             {% endif %}
 
-            <hr class="my-4" style="border-color: var(--border-color);">
+            <hr style="border-color:var(--border-color);">
 
-            <h5 class="fw-bold mb-3 d-flex align-items-center"><i class="bi bi-pencil-square text-primary me-2 fs-5"></i> Submit Decision Action</h5>
-            
+            <!-- Decision Form -->
+            <h5 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                <span style="width:36px;height:36px;border-radius:10px;background:rgba(245,158,11,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-pencil-fill" style="color:#F59E0B;font-size:0.9rem;"></i>
+                </span>
+                Submit Your Decision
+            </h5>
+
             <form method="POST">
                 {% csrf_token %}
-                
                 <div class="mb-4">
                     <label for="remarks" class="form-label">Review Remarks / Comments *</label>
-                    <textarea name="remarks" id="remarks" rows="4" class="form-control" placeholder="Specify decision reasoning, policies, or follow-ups here..." required></textarea>
+                    <textarea name="remarks" id="remarks" rows="4" class="form-control" placeholder="Provide your decision reason, policy reference, or follow-up instructions..." required style="resize:vertical;"></textarea>
                 </div>
-                
-                <div class="d-flex justify-content-end gap-3 pt-3 border-top" style="border-color: var(--border-color);">
-                    <a href="{% if review_role == 'HR' %}{% url 'hr_requests_list' %}{% else %}{% url 'team_requests_list' %}{% endif %}" class="btn btn-light border px-4">Back</a>
-                    <button type="submit" name="action" value="reject" class="btn btn-danger px-4 d-flex align-items-center gap-2">
-                        <i class="bi bi-x-circle"></i> Reject Request
+
+                <div class="d-flex justify-content-end gap-3 pt-4" style="border-top:1px solid var(--border-color);">
+                    <button type="submit" name="action" value="reject" class="btn btn-danger px-5 d-flex align-items-center gap-2" style="border-radius:12px;">
+                        <i class="bi bi-x-circle-fill"></i>Reject Request
                     </button>
-                    <button type="submit" name="action" value="approve" class="btn btn-success px-4 d-flex align-items-center gap-2">
-                        <i class="bi bi-check-circle"></i> Approve Request
+                    <button type="submit" name="action" value="approve" class="btn btn-primary px-5 d-flex align-items-center gap-2" style="border-radius:12px;">
+                        <i class="bi bi-check-circle-fill"></i>Approve Request
                     </button>
                 </div>
             </form>

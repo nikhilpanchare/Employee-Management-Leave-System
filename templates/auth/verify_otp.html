@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ELMS — Verify OTP{% endblock %}
+
+{% block main_content %}
+<div class="auth-split-layout">
+
+    <!-- ── Left Visual Panel ──────────────────────────── -->
+    <div class="auth-left-panel">
+        <video autoplay muted loop playsinline preload="none" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.22;z-index:0;">
+            <source src="https://videos.pexels.com/video-files/3252207/3252207-uhd_2560_1440_25fps.mp4" type="video/mp4">
+        </video>
+        <div class="auth-left-overlay"></div>
+        <a href="{% url 'landing' %}" class="auth-left-logo">
+            <div class="auth-left-logo-icon"><i class="bi bi-lightning-fill"></i></div>
+            <span class="auth-left-logo-text">ELMS</span>
+        </a>
+        <div class="auth-left-content">
+            <h2 class="auth-left-headline">Two-Factor<br><span style="background:linear-gradient(135deg,#10B981,#34D399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Verification.</span></h2>
+            <p style="color:rgba(255,255,255,0.6);font-size:0.95rem;line-height:1.7;max-width:360px;">We take your security seriously. A one-time code has been dispatched to your registered email address.</p>
+            <div class="auth-left-stat-chips">
+                <div class="auth-stat-chip"><i class="bi bi-shield-check-fill"></i> OTP Protected</div>
+                <div class="auth-stat-chip"><i class="bi bi-envelope-fill"></i> Email Verified</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Right Auth Panel ───────────────────────────── -->
+    <div class="auth-right-panel">
+        <div class="auth-card">
+            <a href="{% url 'landing' %}" class="auth-logo-small d-flex d-lg-none">
+                <div class="auth-logo-icon"><i class="bi bi-lightning-fill" style="font-size:0.85rem;"></i></div>
+                <span class="auth-logo-text">ELMS</span>
+            </a>
+
+            <div class="auth-card-inner text-center">
+                <div style="width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,rgba(16,185,129,0.15),rgba(139,92,246,0.1));border:1px solid rgba(16,185,129,0.25);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                    <i class="bi bi-shield-lock-fill" style="font-size:1.6rem;color:#10B981;"></i>
+                </div>
+                <h2 style="font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px;">Enter Verification Code</h2>
+                <p style="color:var(--text-secondary);font-size:0.875rem;margin-bottom:28px;line-height:1.5;">We've sent a 6-digit code to your registered email. Enter it below to continue.</p>
+
+                <!-- OTP Submit Form -->
+                <form method="POST" id="otpForm" class="mb-3">
+                    {% csrf_token %}
+
+                    <!-- Visual OTP digit boxes -->
+                    <div class="otp-inputs mb-4" id="otpDigitBoxes">
+                        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 1">
+                        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 2">
+                        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 3">
+                        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 4">
+                        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 5">
+                        <input type="text" class="otp-box" maxlength="1" inputmode="numeric" pattern="[0-9]" aria-label="Digit 6">
+                    </div>
+                    <!-- Hidden actual input synced by JS -->
+                    {{ form.otp_code }}
+                    {% if form.otp_code.errors %}
+                        <div class="text-danger small mb-3">
+                            {% for error in form.otp_code.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary w-100 py-3" style="border-radius:12px;font-size:0.95rem;font-weight:700;">
+                        <i class="bi bi-shield-check me-2"></i>Verify Code
+                    </button>
+                </form>
+
+                <!-- Resend Form -->
+                <form method="POST" class="mb-0">
+                    {% csrf_token %}
+                    <button type="submit" name="resend" class="btn btn-light border w-100 py-2" style="border-radius:12px;font-size:0.875rem;font-weight:600;">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Resend Verification Code
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-4" style="border-top:1px solid var(--border-color);">
+                    <a href="{% url 'login' %}" class="text-decoration-none fw-600" style="font-size:0.8rem;color:var(--text-muted);">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Hide the Django-rendered OTP input visually; JS will sync from digit boxes
+document.addEventListener('DOMContentLoaded', function() {
+    const hiddenInput = document.getElementById('id_otp_code');
+    if (hiddenInput) {
+        hiddenInput.style.position = 'absolute';
+        hiddenInput.style.opacity = '0';
+        hiddenInput.style.pointerEvents = 'none';
+        hiddenInput.style.width = '0';
+        hiddenInput.style.height = '0';
+    }
+    // Auto-focus first box
+    const firstBox = document.querySelector('.otp-box');
+    if (firstBox) firstBox.focus();
+});
+</script>
+{% endblock %}

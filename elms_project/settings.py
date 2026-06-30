@@ -64,6 +64,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'hrms.middleware.AutoAuditMiddleware',
+    'hrms.middleware.ForcePasswordChangeMiddleware',
 ]
 
 ROOT_URLCONF = 'elms_project.urls'
@@ -180,6 +181,10 @@ AUTH_USER_MODEL = 'hrms.User'
 LOGIN_REDIRECT_URL = 'dashboard_routing'
 LOGOUT_REDIRECT_URL = 'landing'
 LOGIN_URL = 'login'
+
+# Base URL of the site used to build absolute links in emails.
+# Override via SITE_URL env var in production (e.g. https://yourdomain.com).
+SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000')
 
 
 # Production Security HTTP Configurations

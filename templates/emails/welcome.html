@@ -106,6 +106,12 @@
                     <th>User Name</th>
                     <td>{{ username }}</td>
                 </tr>
+                {% if temp_password %}
+                <tr>
+                    <th>Temporary Password</th>
+                    <td style="color: #4f46e5; font-family: monospace; font-size: 16px; font-weight: bold;">{{ temp_password }}</td>
+                </tr>
+                {% endif %}
                 <tr>
                     <th>Employee ID</th>
                     <td>{{ employee_id }}</td>
@@ -115,6 +121,12 @@
                     <td>{{ role }}</td>
                 </tr>
             </table>
+
+            {% if temp_password %}
+            <p style="font-size: 14px; color: #ef4444; font-weight: 600; margin-bottom: 24px;">
+                * Crucial: On your first login, you will be required to change this temporary password.
+            </p>
+            {% endif %}
 
             <div class="btn-container">
                 <a href="{{ login_url }}" class="btn">Log In to Portal</a>

@@ -1,82 +1,105 @@
 {% extends 'base.html' %}
 
-{% block title %}Profile Settings - ELMS{% endblock %}
+{% block title %}Profile Settings — ELMS{% endblock %}
 {% block page_header %}Profile Settings{% endblock %}
 
 {% block content %}
 <div class="row g-4 justify-content-center">
-    <!-- Profile Card Summary -->
+
+    <!-- ── Profile Summary Card ─────────────────────────── -->
     <div class="col-lg-4">
-        <div class="card p-4 border text-center shadow-sm">
-            <div class="position-relative d-inline-block mx-auto mb-3">
+        <div class="card p-4 border text-center">
+            <!-- Avatar -->
+            <div class="position-relative d-inline-block mx-auto mb-4">
                 {% if request.user.profile_photo %}
-                    <img src="{{ request.user.profile_photo.url }}" class="rounded-circle border shadow-sm" width="120" height="120" style="object-fit: cover;">
+                    <img src="{{ request.user.profile_photo.url }}" class="rounded-circle" width="100" height="100" style="object-fit:cover;border:4px solid var(--primary-light);">
                 {% else %}
-                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm mx-auto" style="width: 120px; height: 120px; font-size: 2.5rem;">
+                    <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#10B981,#8B5CF6);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:2rem;color:#fff;border:4px solid var(--primary-light);margin:0 auto;">
                         {{ request.user.first_name|slice:":1" }}{{ request.user.last_name|slice:":1" }}
                     </div>
                 {% endif %}
+                <div style="position:absolute;bottom:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#10B981;border:3px solid var(--bg-card);display:flex;align-items:center;justify-content:center;" title="Active">
+                    <div style="width:6px;height:6px;border-radius:50%;background:#fff;"></div>
+                </div>
             </div>
-            
-            <h4 class="fw-extrabold mb-1">{{ request.user.full_name }}</h4>
-            <p class="text-primary fw-bold mb-3" style="font-size: 0.9rem;">{{ request.user.designation|default:"Employee" }}</p>
-            
-            <hr class="my-3" style="border-color: var(--border-color);">
-            
-            <div class="text-start mt-3">
-                <div class="mb-3">
-                    <span class="text-muted small d-block mb-1" style="font-size: 0.725rem; text-transform: uppercase; letter-spacing: 0.05em;">Department</span>
-                    <span class="fw-bold text-primary" style="font-size: 0.925rem;">{{ request.user.department.name|default:"Not Assigned" }}</span>
+
+            <h4 class="fw-800 mb-1" style="letter-spacing:-0.02em;">{{ request.user.full_name }}</h4>
+            <p class="fw-600 mb-3" style="color:var(--primary-color);font-size:0.875rem;">{{ request.user.designation|default:"Employee" }}</p>
+
+            <hr style="border-color:var(--border-color);">
+
+            <!-- Info rows -->
+            <div class="text-start mt-3 d-flex flex-column gap-3">
+                <div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:0.1em;color:var(--text-muted);">Department</div>
+                    <div class="fw-700" style="font-size:0.9rem;color:var(--primary-color);">{{ request.user.department.name|default:"Not Assigned" }}</div>
                 </div>
-                <div class="mb-3">
-                    <span class="text-muted small d-block mb-1" style="font-size: 0.725rem; text-transform: uppercase; letter-spacing: 0.05em;">Employee ID</span>
-                    <span class="fw-bold text-primary" style="font-size: 0.925rem;">{{ request.user.employee_id|default:"Not Assigned" }}</span>
+                <div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:0.1em;color:var(--text-muted);">Employee ID</div>
+                    <div class="fw-700" style="font-size:0.9rem;color:var(--primary-color);">{{ request.user.employee_id|default:"Not Assigned" }}</div>
                 </div>
-                <div class="mb-3">
-                    <span class="text-muted small d-block mb-1" style="font-size: 0.725rem; text-transform: uppercase; letter-spacing: 0.05em;">Reporting Manager</span>
-                    <span class="fw-bold text-primary" style="font-size: 0.925rem;">{{ request.user.manager.full_name|default:"None" }}</span>
+                <div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:0.1em;color:var(--text-muted);">Reporting Manager</div>
+                    <div class="fw-700" style="font-size:0.9rem;color:var(--primary-color);">{{ request.user.manager.full_name|default:"None" }}</div>
                 </div>
-                <div class="mb-0">
-                    <span class="text-muted small d-block mb-1" style="font-size: 0.725rem; text-transform: uppercase; letter-spacing: 0.05em;">Joining Date</span>
-                    <span class="fw-bold text-primary" style="font-size: 0.925rem;">{{ request.user.joining_date|date:"d M Y"|default:"Not Assigned" }}</span>
+                <div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:0.1em;color:var(--text-muted);">Joining Date</div>
+                    <div class="fw-700" style="font-size:0.9rem;color:var(--primary-color);">{{ request.user.joining_date|date:"d M Y"|default:"Not Assigned" }}</div>
+                </div>
+                <div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:0.1em;color:var(--text-muted);">Role</div>
+                    <span class="badge rounded-pill px-3 py-2 fw-700" style="background:rgba(16,185,129,0.1);color:#10B981;font-size:0.8rem;">
+                        {{ request.user.get_role_display }}
+                    </span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Edit Profile Info -->
+    <!-- ── Edit Profile Card ─────────────────────────────── -->
     <div class="col-lg-6">
-        <div class="card p-4 border shadow-sm">
-            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-person-fill-gear text-primary me-2 fs-4"></i> Update Profile Details</h5>
-            
+        <div class="card p-4 border">
+            <h5 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                <span style="width:36px;height:36px;border-radius:10px;background:rgba(139,92,246,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-person-fill-gear" style="color:#8B5CF6;font-size:0.9rem;"></i>
+                </span>
+                Update Profile Details
+            </h5>
+
             <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
-                
-                <div class="mb-3">
+
+                <div class="mb-4">
                     <label for="id_first_name" class="form-label">First Name</label>
                     {{ form.first_name }}
-                    {{ form.first_name.errors }}
-                </div>
-
-                <div class="mb-3">
-                    <label for="id_last_name" class="form-label">Last Name</label>
-                    {{ form.last_name }}
-                    {{ form.last_name.errors }}
-                </div>
-
-                <div class="mb-3">
-                    <label for="id_phone_number" class="form-label">Phone Number</label>
-                    {{ form.phone_number }}
-                    {{ form.phone_number.errors }}
+                    {% if form.first_name.errors %}<div class="text-danger small mt-2">{{ form.first_name.errors.0 }}</div>{% endif %}
                 </div>
 
                 <div class="mb-4">
-                    <label for="id_profile_photo" class="form-label">Profile Photo</label>
-                    {{ form.profile_photo }}
-                    {{ form.profile_photo.errors }}
+                    <label for="id_last_name" class="form-label">Last Name</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}<div class="text-danger small mt-2">{{ form.last_name.errors.0 }}</div>{% endif %}
                 </div>
-                
-                <button type="submit" class="btn btn-primary w-100 py-3 mt-2 shadow-sm">Save Profile Changes</button>
+
+                <div class="mb-4">
+                    <label for="id_phone_number" class="form-label">Phone Number</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}<div class="text-danger small mt-2">{{ form.phone_number.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-5">
+                    <label for="id_profile_photo" class="form-label">Profile Photo</label>
+                    <div style="border:2px dashed var(--border-color);border-radius:var(--border-radius-md);padding:20px;text-align:center;background:var(--bg-app);transition:var(--transition-fast);" id="photoDropzone">
+                        <i class="bi bi-cloud-upload-fill fs-3 d-block mb-2" style="color:var(--text-muted);"></i>
+                        <p class="mb-2" style="font-size:0.825rem;color:var(--text-muted);">Click to upload or drag and drop</p>
+                        {{ form.profile_photo }}
+                        {% if form.profile_photo.errors %}<div class="text-danger small mt-2">{{ form.profile_photo.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-3" style="border-radius:12px;font-size:0.95rem;font-weight:700;">
+                    <i class="bi bi-check-circle-fill me-2"></i>Save Profile Changes
+                </button>
             </form>
         </div>
     </div>

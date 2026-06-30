@@ -21,3 +21,21 @@ class AutoAuditMiddleware:
                     ip_address=request.META.get('REMOTE_ADDR')
                 )
         return response
+
+from django.shortcuts import redirect
+from django.contrib import messages
+
+class ForcePasswordChangeMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.user.is_authenticated:
+            if getattr(request.user, 'must_change_password', False):
+                # Allowed paths
+                allowed_paths = ['/change-password/', '/logout/', '/static/', '/media/']
+                if not any(request.path.startswith(p) for p in allowed_paths):
+                    messages.warning(request, "You must change your temporary password before accessing the system.")
+                    return redirect('change_password')
+        return self.get_response(request)
+

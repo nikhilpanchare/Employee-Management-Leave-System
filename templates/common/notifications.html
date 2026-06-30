@@ -1,48 +1,79 @@
 {% extends 'base.html' %}
 
-{% block title %}Notifications - ELMS{% endblock %}
+{% block title %}Notification Center — ELMS{% endblock %}
 {% block page_header %}Notification Center{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card p-4 border shadow-sm">
+    <div class="col-xl-8">
+        <div class="card p-4 border">
+
+            <!-- Header -->
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 class="fw-bold m-0 d-flex align-items-center"><i class="bi bi-bell text-primary me-2 fs-5"></i> All Notifications</h5>
+                <div>
+                    <h5 class="fw-700 m-0 d-flex align-items-center gap-2">
+                        <span style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-bell-fill" style="color:#10B981;font-size:0.9rem;"></i>
+                        </span>
+                        All Notifications
+                    </h5>
+                    {% if notifications %}
+                        <p class="text-muted mb-0 mt-1" style="font-size:0.8rem;">{{ notifications|length }} notification{{ notifications|length|pluralize }} total</p>
+                    {% endif %}
+                </div>
                 {% if notifications %}
-                    <a href="{% url 'notification_center' %}?mark_all_read=true" class="btn btn-sm btn-outline-primary rounded-pill px-3">Mark all read</a>
+                    <a href="{% url 'notification_center' %}?mark_all_read=true" class="btn btn-outline-primary btn-sm rounded-pill px-4" style="font-size:0.8rem;border-color:var(--primary-color);color:var(--primary-color);">
+                        <i class="bi bi-check2-all me-1"></i>Mark All Read
+                    </a>
                 {% endif %}
             </div>
-            
-            <div class="list-group list-group-flush">
-                {% if notifications %}
+
+            {% if notifications %}
+                <div class="d-flex flex-column gap-2">
                     {% for notif in notifications %}
-                        <div class="list-group-item px-0 py-3 bg-transparent border-bottom d-flex justify-content-between align-items-start" style="border-color: var(--border-color) !important;">
-                            <div>
-                                <div class="fw-bold {% if not notif.is_read %}text-primary{% endif %}" style="font-size: 0.95rem;">
-                                    {{ notif.title }}
+                        <div class="d-flex align-items-start gap-3 p-3 rounded-3 transition-base {% if not notif.is_read %}unread-notif{% endif %}" style="{% if not notif.is_read %}background:rgba(16,185,129,0.04);border:1px solid rgba(16,185,129,0.12);{% else %}background:var(--bg-app);border:1px solid var(--border-subtle);{% endif %}">
+
+                            <!-- Icon -->
+                            <div style="width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;{% if not notif.is_read %}background:rgba(16,185,129,0.12);{% else %}background:var(--border-subtle);{% endif %}">
+                                <i class="bi bi-bell{% if not notif.is_read %}-fill{% endif %}" style="font-size:1rem;{% if not notif.is_read %}color:#10B981;{% else %}color:var(--text-muted);{% endif %}"></i>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                    <span class="fw-700" style="font-size:0.875rem;color:{% if not notif.is_read %}var(--primary-color){% else %}var(--text-primary){% endif %};">{{ notif.title }}</span>
                                     {% if not notif.is_read %}
-                                        <span class="badge bg-danger text-white rounded-pill ms-2" style="font-size: 0.65rem; padding: 3px 6px;">New</span>
+                                        <span class="badge rounded-pill px-2 py-1 fw-700" style="background:rgba(244,63,94,0.1);color:#F43F5E;font-size:0.65rem;">New</span>
                                     {% endif %}
                                 </div>
-                                <div class="text-secondary mt-1 small" style="font-size: 0.825rem; line-height: 1.4;">{{ notif.message }}</div>
-                                <small class="text-muted mt-2 d-block" style="font-size: 0.725rem;"><i class="bi bi-clock me-1"></i> {{ notif.created_at|date:"d M Y, h:i A" }}</small>
+                                <p class="mb-1" style="font-size:0.825rem;color:var(--text-secondary);line-height:1.5;">{{ notif.message }}</p>
+                                <span style="font-size:0.72rem;color:var(--text-muted);">
+                                    <i class="bi bi-clock me-1"></i>{{ notif.created_at|date:"d M Y, h:i A" }}
+                                </span>
                             </div>
-                            
+
+                            <!-- Mark read action -->
                             {% if not notif.is_read %}
-                                <a href="{% url 'notification_center' %}?read={{ notif.id }}" class="btn btn-sm btn-light border rounded-circle d-flex align-items-center justify-content-center p-0 shadow-sm" title="Mark as read" style="width: 32px; height: 32px;">
-                                    <i class="bi bi-check2 fs-6 text-primary"></i>
+                                <a href="{% url 'notification_center' %}?read={{ notif.id }}" class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" title="Mark as read" style="width:34px;height:34px;padding:0;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);color:#10B981;">
+                                    <i class="bi bi-check2" style="font-size:0.85rem;"></i>
                                 </a>
+                            {% else %}
+                                <div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--border-subtle);">
+                                    <i class="bi bi-check2-all" style="font-size:0.85rem;color:var(--text-muted);"></i>
+                                </div>
                             {% endif %}
                         </div>
                     {% endfor %}
-                {% else %}
-                    <div class="text-center text-muted py-5">
-                        <i class="bi bi-bell-slash text-secondary display-5 d-block mb-3 opacity-50"></i>
-                        <span class="small">No notifications to show.</span>
+                </div>
+            {% else %}
+                <div class="empty-state py-5">
+                    <div class="empty-state-icon" style="width:80px;height:80px;font-size:2rem;">
+                        <i class="bi bi-bell-slash"></i>
                     </div>
-                {% endif %}
-            </div>
+                    <h6>All Caught Up!</h6>
+                    <p>No notifications to show right now. You'll be notified here when leave requests are updated.</p>
+                </div>
+            {% endif %}
         </div>
     </div>
 </div>

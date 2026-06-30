@@ -5,11 +5,13 @@ urlpatterns = [
     # Auth
     path('', views.landing, name='landing'),
     path('login/', views.login_view, name='login'),
+    path('login/verify-otp/', views.verify_otp_view, name='verify_otp'),
     path('register/', views.register_view, name='register'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard_routing, name='dashboard_routing'),
     path('forgot-password/', views.forgot_password, name='forgot_password'),
-    path('reset-password/<str:uidb64>/<str:token>/', views.reset_password, name='reset_password'),
+    path('reset-password/', views.reset_password, name='reset_password'),
+    path('change-password/', views.change_password, name='change_password'),
 
 
     # Dashboards

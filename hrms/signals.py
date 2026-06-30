@@ -5,6 +5,12 @@ from django.conf import settings
 from .models import User, LeavePolicy, LeaveBalance, LeaveRequest, Notification, AuditLog
 from hrms.email_service import send_html_email
 
+def _get_login_url():
+    """Return the full login URL using SITE_URL from settings (set via env var),
+    falling back to localhost for local development."""
+    base = getattr(settings, 'SITE_URL', 'http://localhost:8000').rstrip('/')
+    return f"{base}/login/"
+
 @receiver(post_save, sender=User)
 def handle_new_user(sender, instance, created, **kwargs):
     if created:
@@ -30,8 +36,11 @@ def handle_new_user(sender, instance, created, **kwargs):
             'username': instance.username,
             'employee_id': instance.employee_id or 'Not Assigned',
             'role': instance.get_role_display(),
-            'login_url': 'http://localhost:8000/login/',
+            'login_url': _get_login_url(),
         }
+        if hasattr(instance, '_temp_password'):
+            context['temp_password'] = instance._temp_password
+            
         send_html_email(
             email_type='welcome',
             recipient_email=instance.email,
@@ -141,7 +150,7 @@ def handle_leave_request_updates(sender, instance, created, **kwargs):
             'reason': instance.reason,
             'status': instance.status,
             'applied_date': instance.created_at.date() if instance.created_at else timezone.now().date(),
-            'login_url': 'http://localhost:8000/login/',
+            'login_url': _get_login_url(),
         }
         
         # Email applicant
@@ -194,7 +203,7 @@ def handle_leave_request_updates(sender, instance, created, **kwargs):
                 'duration_days': instance.duration_days,
                 'manager_remarks': instance.manager_remarks or 'No remarks.',
                 'status': instance.status,
-                'login_url': 'http://localhost:8000/login/',
+                'login_url': _get_login_url(),
             }
             send_html_email('manager_approved', applicant.email, 'Leave Approved by Manager', context)
 
@@ -224,7 +233,7 @@ def handle_leave_request_updates(sender, instance, created, **kwargs):
                 'duration_days': instance.duration_days,
                 'manager_remarks': instance.manager_remarks or 'No remarks.',
                 'status': instance.status,
-                'login_url': 'http://localhost:8000/login/',
+                'login_url': _get_login_url(),
             }
             send_html_email('manager_rejected', applicant.email, 'Leave Rejected by Manager', context)
 
@@ -249,7 +258,7 @@ def handle_leave_request_updates(sender, instance, created, **kwargs):
                 'hr_name': instance.approved_by_hr.full_name if instance.approved_by_hr else 'HR Admin',
                 'approval_date': timezone.now().date(),
                 'status': instance.status,
-                'login_url': 'http://localhost:8000/login/',
+                'login_url': _get_login_url(),
             }
             send_html_email('hr_approved', applicant.email, 'Leave Approved', context)
 
@@ -269,7 +278,7 @@ def handle_leave_request_updates(sender, instance, created, **kwargs):
                 'hr_remarks': instance.hr_remarks or 'No remarks.',
                 'hr_name': instance.approved_by_hr.full_name if instance.approved_by_hr else 'HR Admin',
                 'status': instance.status,
-                'login_url': 'http://localhost:8000/login/',
+                'login_url': _get_login_url(),
             }
             send_html_email('hr_rejected', applicant.email, 'Leave Rejected', context)
 
@@ -289,7 +298,7 @@ def handle_leave_request_updates(sender, instance, created, **kwargs):
                 'end_date': instance.end_date,
                 'duration_days': instance.duration_days,
                 'status': instance.status,
-                'login_url': 'http://localhost:8000/login/',
+                'login_url': _get_login_url(),
             }
             send_html_email('leave_cancelled', applicant.email, 'Leave Request Cancelled', context)
 
@@ -328,7 +337,7 @@ def handle_leave_request_updates(sender, instance, created, **kwargs):
             'duration_days': instance.duration_days,
             'reason': instance.reason,
             'status': instance.status,
-            'login_url': 'http://localhost:8000/login/',
+            'login_url': _get_login_url(),
         }
         send_html_email('leave_updated', applicant.email, 'Leave Request Updated', context)
 

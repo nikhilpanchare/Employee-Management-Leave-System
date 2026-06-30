@@ -1,22 +1,38 @@
 {% extends 'base.html' %}
 
-{% block title %}Leave Requests Review - ELMS{% endblock %}
-{% block page_header %}Admin Leave Review{% endblock %}
+{% block title %}HR Leave Review Queue — ELMS{% endblock %}
+{% block page_header %}HR Leave Review Queue{% endblock %}
 
 {% block content %}
-<div class="card p-4 border shadow-sm">
-    <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-clock-history text-primary me-2 fs-4"></i> Requests Pending HR Approval</h5>
+<div class="card p-4 border">
+
+    <!-- Header row -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h5 class="fw-700 m-0 d-flex align-items-center gap-2">
+                <span style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-check2-all" style="color:#10B981;font-size:1rem;"></i>
+                </span>
+                Requests Pending HR Approval
+            </h5>
+            <p class="text-muted mb-0 mt-1" style="font-size:0.825rem;">Manager-approved requests awaiting your final sign-off</p>
+        </div>
+        <div class="search-bar-wrapper" style="max-width:260px;">
+            <i class="bi bi-search"></i>
+            <input type="text" id="tableSearch" placeholder="Search requests..." aria-label="Search">
+        </div>
+    </div>
 
     <div class="table-container">
-        <table class="table table-hover align-middle m-0">
+        <table class="table table-hover align-middle m-0" id="searchableTable">
             <thead>
                 <tr>
                     <th>Employee</th>
                     <th>Department</th>
-                    <th>Leave Category</th>
-                    <th>Dates Range</th>
+                    <th>Leave Type</th>
+                    <th>Dates</th>
                     <th>Duration</th>
-                    <th>Manager Approval</th>
+                    <th>Manager</th>
                     <th class="text-end">Action</th>
                 </tr>
             </thead>
@@ -25,64 +41,80 @@
                     {% for leave in page_obj %}
                         <tr>
                             <td>
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex align-items-center gap-3">
                                     {% if leave.employee.profile_photo %}
-                                        <img src="{{ leave.employee.profile_photo.url }}" class="rounded-circle me-3 border" width="36" height="36" style="object-fit: cover;">
+                                        <img src="{{ leave.employee.profile_photo.url }}" class="rounded-circle" width="36" height="36" style="object-fit:cover;border:2px solid var(--border-color);">
                                     {% else %}
-                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" style="width: 36px; height: 36px; font-size: 0.8rem;">
+                                        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#10B981,#8B5CF6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;color:#fff;flex-shrink:0;">
                                             {{ leave.employee.first_name|slice:":1" }}{{ leave.employee.last_name|slice:":1" }}
                                         </div>
                                     {% endif %}
                                     <div>
-                                        <div class="fw-bold text-primary" style="font-size: 0.9rem;">{{ leave.employee.full_name }}</div>
-                                        <div class="text-muted" style="font-size: 0.725rem;">ID: {{ leave.employee.employee_id|default:"N/A" }}</div>
+                                        <div class="fw-700" style="font-size:0.875rem;">{{ leave.employee.full_name }}</div>
+                                        <div style="font-size:0.72rem;color:var(--text-muted);">{{ leave.employee.employee_id|default:"N/A" }}</div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="fw-semibold">{{ leave.employee.department.name|default:"No Department" }}</td>
-                            <td class="fw-bold">{{ leave.leave_type }}</td>
-                            <td class="small text-secondary">{{ leave.start_date }} to {{ leave.end_date }}</td>
-                            <td class="fw-bold text-primary">{{ leave.duration_days }} Day(s)</td>
+                            <td style="font-size:0.875rem;font-weight:500;">{{ leave.employee.department.name|default:"—" }}</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-2 fw-700" style="font-size:0.75rem;
+                                    {% if leave.leave_type == 'Casual' %}background:rgba(139,92,246,0.1);color:#8B5CF6;
+                                    {% elif leave.leave_type == 'Sick' %}background:rgba(16,185,129,0.1);color:#10B981;
+                                    {% else %}background:rgba(245,158,11,0.1);color:#F59E0B;{% endif %}">
+                                    {{ leave.leave_type }}
+                                </span>
+                            </td>
+                            <td style="font-size:0.825rem;color:var(--text-secondary);">{{ leave.start_date }} → {{ leave.end_date }}</td>
+                            <td><span class="fw-700" style="color:var(--primary-color);">{{ leave.duration_days }}d</span></td>
                             <td>
                                 {% if leave.approved_by_manager %}
-                                    <span class="text-success small fw-semibold"><i class="bi bi-check-circle-fill me-1"></i> Approved by {{ leave.approved_by_manager.first_name }}</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-check-circle-fill" style="color:#10B981;font-size:0.85rem;"></i>
+                                        <span style="font-size:0.8rem;font-weight:600;color:#10B981;">{{ leave.approved_by_manager.first_name }}</span>
+                                    </div>
                                 {% else %}
-                                    <span class="text-muted small"><i class="bi bi-dash-circle me-1"></i> Bypassed (No Mgr)</span>
+                                    <span style="font-size:0.8rem;color:var(--text-muted);">Bypassed</span>
                                 {% endif %}
                             </td>
                             <td class="text-end">
-                                <a href="{% url 'hr_review' leave.id %}" class="btn btn-sm btn-primary rounded-pill px-4">Review</a>
+                                <a href="{% url 'hr_review' leave.id %}" class="btn btn-sm btn-primary rounded-pill px-4" style="font-size:0.8rem;">
+                                    <i class="bi bi-shield-check me-1"></i>Review
+                                </a>
                             </td>
                         </tr>
                     {% endfor %}
                 {% else %}
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-5">
-                            <i class="bi bi-clipboard-x fs-2 text-muted opacity-50 mb-2 d-block"></i>
-                            <span class="small">No leave requests are currently pending HR review.</span>
+                        <td colspan="7" class="py-5" id="tableEmptyMsg">
+                            <div class="empty-state">
+                                <div class="empty-state-icon"><i class="bi bi-clipboard-check"></i></div>
+                                <h6>All Caught Up!</h6>
+                                <p>No leave requests are pending HR review right now.</p>
+                            </div>
                         </td>
                     </tr>
                 {% endif %}
             </tbody>
         </table>
+        <div id="tableEmptyMsg" style="display:none;" class="py-5 text-center">
+            <span style="font-size:0.875rem;color:var(--text-muted);">No results match your search.</span>
+        </div>
     </div>
 
     <!-- Pagination -->
     {% if page_obj.has_other_pages %}
         <nav class="mt-4">
-            <ul class="pagination justify-content-center m-0">
+            <ul class="pagination justify-content-center m-0 flex-wrap gap-1">
                 {% if page_obj.has_previous %}
-                    <li class="page-item"><a class="page-link shadow-sm" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}"><i class="bi bi-chevron-left"></i></a></li>
                 {% endif %}
-                
                 {% for num in page_obj.paginator.page_range %}
                     <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                        <a class="page-link shadow-sm" href="?page={{ num }}">{{ num }}</a>
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
                     </li>
                 {% endfor %}
-
                 {% if page_obj.has_next %}
-                    <li class="page-item"><a class="page-link shadow-sm" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}"><i class="bi bi-chevron-right"></i></a></li>
                 {% endif %}
             </ul>
         </nav>

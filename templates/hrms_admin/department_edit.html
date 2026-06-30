@@ -1,32 +1,38 @@
 {% extends 'base.html' %}
 
-{% block title %}Edit Department - ELMS{% endblock %}
+{% block title %}Edit Department — ELMS{% endblock %}
 {% block page_header %}Edit Department{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-6">
-        <div class="card p-4 border shadow-sm">
-            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-pencil-square text-primary me-2 fs-4"></i> Edit Department: {{ dept.name }}</h5>
-            
+        <div class="card p-4 border">
+            <h5 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                <span style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-building-fill-gear" style="color:#10B981;font-size:0.85rem;"></i>
+                </span>
+                Editing: <span style="color:var(--primary-color);">{{ dept.name }}</span>
+            </h5>
+
             <form method="POST">
                 {% csrf_token %}
-                
-                <div class="mb-3">
+
+                <div class="mb-4">
                     <label for="id_name" class="form-label">Department Name</label>
                     {{ form.name }}
-                    {{ form.name.errors }}
+                    {% if form.name.errors %}<div class="text-danger small mt-2">{{ form.name.errors.0 }}</div>{% endif %}
                 </div>
-                
-                <div class="mb-4">
+                <div class="mb-5">
                     <label for="id_code" class="form-label">Department Code</label>
                     {{ form.code }}
-                    {{ form.code.errors }}
+                    {% if form.code.errors %}<div class="text-danger small mt-2">{{ form.code.errors.0 }}</div>{% endif %}
                 </div>
-                
-                <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top" style="border-color: var(--border-color);">
-                    <a href="{% url 'department_list' %}" class="btn btn-light border px-4">Cancel</a>
-                    <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+
+                <div class="d-flex justify-content-end gap-3 pt-4" style="border-top:1px solid var(--border-color);">
+                    <a href="{% url 'department_list' %}" class="btn btn-light border px-4 rounded-pill">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill">
+                        <i class="bi bi-floppy-fill me-2"></i>Save Changes
+                    </button>
                 </div>
             </form>
         </div>

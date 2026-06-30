@@ -1,174 +1,177 @@
 {% extends 'base.html' %}
 
-{% block title %}HR Dashboard - ELMS{% endblock %}
-{% block page_header %}HR Administration Overview{% endblock %}
+{% block title %}HR Dashboard — ELMS{% endblock %}
+{% block page_header %}HR Administration{% endblock %}
 
 {% block content %}
-<!-- Welcome Banner -->
+
+<!-- ── Welcome Banner ──────────────────────────────────── -->
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card border-0 p-4 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--primary-color) 0%, #06b6d4 100%);">
-            <div class="position-absolute" style="width: 300px; height: 300px; border-radius: 50%; background: rgba(255,255,255,0.06); right: -80px; top: -100px;"></div>
-            <div class="position-absolute" style="width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,0.04); right: 180px; bottom: -50px;"></div>
-
-            <div class="position-relative z-1">
-                <span class="badge bg-white bg-opacity-20 text-white rounded-pill mb-2 px-3 py-1.5 small fw-semibold"><i class="bi bi-shield-check-fill me-1"></i> Admin HQ</span>
-                <h3 class="fw-extrabold text-white mb-1">ELMS HR Portal</h3>
-                <p class="m-0 text-white text-opacity-75 small">Full administration over employee rosters, department structures, leave policies, and system audit logs.</p>
+        <div class="card welcome-banner border-0" style="background:linear-gradient(135deg,#0A0F1E 0%,#1e1040 50%,#0D2818 100%);">
+            <div class="banner-blob-1"></div>
+            <div class="banner-blob-2"></div>
+            <div class="position-relative" style="z-index:1;">
+                <span class="badge mb-2 px-3 py-2 rounded-pill fw-600" style="background:rgba(255,255,255,0.1);color:#10B981;font-size:0.75rem;border:1px solid rgba(16,185,129,0.3);">
+                    <i class="bi bi-shield-check-fill me-1"></i>HR Administration Portal
+                </span>
+                <h3 class="fw-800 text-white mb-1" style="letter-spacing:-0.02em;">ELMS HR Headquarters</h3>
+                <p class="text-white mb-0" style="opacity:0.7;font-size:0.9rem;">Full control over employee roster, departments, leave policies, and system audit logs.</p>
             </div>
         </div>
     </div>
 </div>
 
+<!-- ── Email Alert ─────────────────────────────────────── -->
 {% if failed_email_count > 0 %}
 <div class="row mb-4">
     <div class="col-12">
-        <div class="alert alert-warning alert-dismissible fade show d-flex align-items-center shadow-sm border-warning glass-card p-3" role="alert" style="border-radius: var(--border-radius-md);">
-            <i class="bi bi-exclamation-triangle-fill me-3 fs-4 text-warning"></i>
-            <div class="small text-secondary">
-                <strong class="text-primary">Email Dispatch Alert:</strong> There are <span class="fw-bold text-danger">{{ failed_email_count }}</span> email notifications that failed to send. You can review and troubleshoot them in the <a href="/admin/hrms/emaillog/" class="alert-link text-decoration-underlinefw-bold text-primary ms-1">Email Logs</a> in the Admin Panel.
+        <div class="alert alert-warning alert-dismissible d-flex align-items-center gap-3 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5 flex-shrink-0" style="color:#F59E0B;"></i>
+            <div style="font-size:0.875rem;">
+                <strong>Email Dispatch Alert:</strong> <span class="fw-700" style="color:var(--danger-color);">{{ failed_email_count }}</span> notifications failed to send. Review them in the <a href="/admin/hrms/emaillog/" class="fw-700 alert-link" style="color:#10B981;">Email Logs</a>.
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
         </div>
     </div>
 </div>
 {% endif %}
 
-<!-- Widgets Row -->
+<!-- ── Stat Cards ──────────────────────────────────────── -->
 <div class="row g-4 mb-4">
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="card stat-card border">
-            <div class="stat-icon bg-indigo-subtle text-primary">
-                <i class="bi bi-people-fill"></i>
-            </div>
-            <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Total Employees</h6>
-            <h2 class="fw-extrabold m-0">{{ total_employees }} <span class="fs-6 fw-normal text-muted">Roster</span></h2>
+            <div class="stat-icon bg-violet-subtle"><i class="bi bi-people-fill"></i></div>
+            <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Total Employees</div>
+            <div class="fw-800 stat-counter" style="font-size:1.9rem;letter-spacing:-0.03em;">{{ total_employees }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Active roster</div>
         </div>
     </div>
-    
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="card stat-card border">
-            <div class="stat-icon bg-info-subtle text-info">
-                <i class="bi bi-person-badge-fill"></i>
-            </div>
-            <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Managers & Admins</h6>
-            <h2 class="fw-extrabold m-0">{{ total_managers }} <span class="fs-6 fw-normal text-muted">Staff</span></h2>
+            <div class="stat-icon" style="background:rgba(14,165,233,0.1);"><i class="bi bi-person-badge-fill" style="color:#0EA5E9;"></i></div>
+            <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Managers & HR</div>
+            <div class="fw-800 stat-counter" style="font-size:1.9rem;letter-spacing:-0.03em;">{{ total_managers }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Staff members</div>
         </div>
     </div>
-    
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="card stat-card border">
-            <div class="stat-icon bg-warning-subtle text-warning">
-                <i class="bi bi-clock-fill"></i>
-            </div>
-            <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Pending Review</h6>
-            <h2 class="fw-extrabold m-0 text-warning">{{ pending_requests }} <span class="fs-6 fw-normal text-muted">Queue</span></h2>
+            <div class="stat-icon bg-warning-subtle"><i class="bi bi-hourglass-split" style="color:#F59E0B;"></i></div>
+            <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Pending Review</div>
+            <div class="fw-800 stat-counter" style="font-size:1.9rem;letter-spacing:-0.03em;color:#F59E0B;">{{ pending_requests }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">In queue</div>
         </div>
     </div>
-    
-    <div class="col-md-3">
+    <div class="col-6 col-lg-3">
         <div class="card stat-card border">
-            <div class="stat-icon bg-success-subtle text-success">
-                <i class="bi bi-check-circle-fill"></i>
-            </div>
-            <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Approved (YTD)</h6>
-            <h2 class="fw-extrabold m-0 text-success">{{ approved_requests }} <span class="fs-6 fw-normal text-muted">Leaves</span></h2>
+            <div class="stat-icon bg-success-subtle"><i class="bi bi-check-circle-fill" style="color:#10B981;"></i></div>
+            <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Approved (YTD)</div>
+            <div class="fw-800 stat-counter" style="font-size:1.9rem;letter-spacing:-0.03em;color:#10B981;">{{ approved_requests }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Leaves finalised</div>
         </div>
     </div>
 </div>
 
+<!-- ── Charts Row ──────────────────────────────────────── -->
 <div class="row g-4 mb-4">
-    <!-- Chart: Department-wise Leave Analysis -->
     <div class="col-lg-6">
         <div class="card p-4 h-100 border">
-            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-building text-primary me-2 fs-5"></i> Department-wise Leaves (YTD)</h5>
-            <div style="height: 250px; position: relative;">
-                <canvas id="deptStatsChart"></canvas>
-            </div>
+            <h6 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                <span style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-building-fill" style="color:#10B981;font-size:0.9rem;"></i>
+                </span>
+                Department-wise Leaves (YTD)
+            </h6>
+            <div style="height:260px;position:relative;"><canvas id="deptStatsChart"></canvas></div>
         </div>
     </div>
-
-    <!-- Chart: Leave Distribution -->
     <div class="col-lg-6">
         <div class="card p-4 h-100 border">
-            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-pie-chart text-primary me-2 fs-5"></i> Leave Distribution (YTD)</h5>
-            <div style="height: 250px; position: relative;">
-                <canvas id="distStatsChart"></canvas>
-            </div>
+            <h6 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                <span style="width:32px;height:32px;border-radius:8px;background:rgba(139,92,246,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-pie-chart-fill" style="color:#8B5CF6;font-size:0.9rem;"></i>
+                </span>
+                Leave Distribution (YTD)
+            </h6>
+            <div style="height:260px;position:relative;"><canvas id="distStatsChart"></canvas></div>
         </div>
     </div>
 </div>
 
+<!-- ── Trend & Approvals Desk ──────────────────────────── -->
 <div class="row g-4 mb-4">
-    <!-- Chart: Monthly Company Trends -->
     <div class="col-lg-7">
         <div class="card p-4 h-100 border">
-            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-graph-up text-primary me-2 fs-5"></i> Company-wide Monthly Trends</h5>
-            <div style="height: 250px; position: relative;">
-                <canvas id="companyTrendChart"></canvas>
-            </div>
+            <h6 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                <span style="width:32px;height:32px;border-radius:8px;background:rgba(14,165,233,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-graph-up-arrow" style="color:#0EA5E9;font-size:0.9rem;"></i>
+                </span>
+                Company-wide Monthly Trends
+            </h6>
+            <div style="height:260px;position:relative;"><canvas id="companyTrendChart"></canvas></div>
         </div>
     </div>
 
-    <!-- Actionable Requests Tabs -->
+    <!-- Approvals Desk -->
     <div class="col-lg-5">
         <div class="card p-4 h-100 border">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold m-0 d-flex align-items-center"><i class="bi bi-calendar-check text-primary me-2 fs-5"></i> Approvals Desk</h5>
-                <a href="{% url 'hr_requests_list' %}" class="small text-decoration-none fw-semibold">View All</a>
-            </div>
-            
-            <div class="d-flex mb-3">
-                <div class="nav-segment" id="hrRequestsTab" role="tablist">
-                    <button class="nav-link active py-2" id="employee-requests-tab" data-bs-toggle="pill" data-bs-target="#employee-requests" type="button" role="tab" aria-controls="employee-requests" aria-selected="true">
-                        Employees ({{ pending_employee_requests }})
-                    </button>
-                    <button class="nav-link py-2" id="manager-requests-tab" data-bs-toggle="pill" data-bs-target="#manager-requests" type="button" role="tab" aria-controls="manager-requests" aria-selected="false">
-                        Managers/HR ({{ pending_manager_requests }})
-                    </button>
-                </div>
+                <h6 class="fw-700 m-0 d-flex align-items-center gap-2">
+                    <span style="width:32px;height:32px;border-radius:8px;background:rgba(245,158,11,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="bi bi-calendar-check" style="color:#F59E0B;font-size:0.9rem;"></i>
+                    </span>
+                    Approvals Desk
+                </h6>
+                <a href="{% url 'hr_requests_list' %}" class="fw-600 text-decoration-none" style="font-size:0.775rem;color:var(--primary-color);">View All</a>
             </div>
 
-            <div class="tab-content" id="hrRequestsTabContent">
-                <!-- Employee Requests Pane -->
-                <div class="tab-pane fade show active" id="employee-requests" role="tabpanel" aria-labelledby="employee-requests-tab">
-                    <div class="list-group list-group-flush" style="max-height: 220px; overflow-y: auto; padding-right: 4px;">
+            <div class="nav-segment mb-3" id="hrRequestsTab" role="tablist">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#employee-requests" type="button" role="tab">
+                    Employees ({{ pending_employee_requests }})
+                </button>
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#manager-requests" type="button" role="tab">
+                    Managers ({{ pending_manager_requests }})
+                </button>
+            </div>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="employee-requests">
+                    <div style="max-height:220px;overflow-y:auto;">
                         {% if recent_employee_requests %}
                             {% for leave in recent_employee_requests %}
-                                <div class="list-group-item px-0 py-3 bg-transparent border-bottom d-flex justify-content-between align-items-center">
+                                <div class="d-flex justify-content-between align-items-center py-3" style="border-bottom:1px solid var(--border-subtle);">
                                     <div>
-                                        <div class="fw-bold text-primary" style="font-size: 0.875rem;">{{ leave.employee.full_name }}</div>
-                                        <small class="text-secondary">{{ leave.leave_type }} &bull; {{ leave.duration_days }} day(s)</small>
+                                        <div class="fw-700" style="font-size:0.85rem;">{{ leave.employee.full_name }}</div>
+                                        <div style="font-size:0.75rem;color:var(--text-muted);">{{ leave.leave_type }} &bull; {{ leave.duration_days }} day(s)</div>
                                     </div>
-                                    <a href="{% url 'hr_review' leave.id %}" class="btn btn-sm btn-outline-primary px-3 rounded-pill" style="font-size: 0.8rem;">Review</a>
+                                    <a href="{% url 'hr_review' leave.id %}" class="btn btn-sm btn-primary rounded-pill px-3" style="font-size:0.775rem;">Review</a>
                                 </div>
                             {% endfor %}
                         {% else %}
-                            <div class="text-center text-muted py-5">
-                                <i class="bi bi-file-earmark-check fs-2 text-muted opacity-50 mb-2 d-block"></i>
-                                <span class="small">No pending employee requests in queue.</span>
+                            <div class="empty-state py-4">
+                                <div class="empty-state-icon" style="width:56px;height:56px;font-size:1.5rem;"><i class="bi bi-file-earmark-check"></i></div>
+                                <p class="mt-2">No pending employee requests.</p>
                             </div>
                         {% endif %}
                     </div>
                 </div>
-
-                <!-- Manager & HR Requests Pane -->
-                <div class="tab-pane fade" id="manager-requests" role="tabpanel" aria-labelledby="manager-requests-tab">
-                    <div class="list-group list-group-flush" style="max-height: 220px; overflow-y: auto; padding-right: 4px;">
+                <div class="tab-pane fade" id="manager-requests">
+                    <div style="max-height:220px;overflow-y:auto;">
                         {% if recent_manager_requests %}
                             {% for leave in recent_manager_requests %}
-                                <div class="list-group-item px-0 py-3 bg-transparent border-bottom d-flex justify-content-between align-items-center">
+                                <div class="d-flex justify-content-between align-items-center py-3" style="border-bottom:1px solid var(--border-subtle);">
                                     <div>
-                                        <div class="fw-bold text-primary" style="font-size: 0.875rem;">{{ leave.employee.full_name }}</div>
-                                        <small class="text-secondary">{{ leave.leave_type }} &bull; {{ leave.duration_days }} day(s)</small>
+                                        <div class="fw-700" style="font-size:0.85rem;">{{ leave.employee.full_name }}</div>
+                                        <div style="font-size:0.75rem;color:var(--text-muted);">{{ leave.leave_type }} &bull; {{ leave.duration_days }} day(s)</div>
                                     </div>
-                                    <a href="{% url 'hr_review' leave.id %}" class="btn btn-sm btn-outline-primary px-3 rounded-pill" style="font-size: 0.8rem;">Review</a>
+                                    <a href="{% url 'hr_review' leave.id %}" class="btn btn-sm btn-primary rounded-pill px-3" style="font-size:0.775rem;">Review</a>
                                 </div>
                             {% endfor %}
                         {% else %}
-                            <div class="text-center text-muted py-5">
-                                <i class="bi bi-file-earmark-check fs-2 text-muted opacity-50 mb-2 d-block"></i>
-                                <span class="small">No pending manager or HR requests in queue.</span>
+                            <div class="empty-state py-4">
+                                <div class="empty-state-icon" style="width:56px;height:56px;font-size:1.5rem;"><i class="bi bi-file-earmark-check"></i></div>
+                                <p class="mt-2">No pending manager requests.</p>
                             </div>
                         {% endif %}
                     </div>
@@ -177,148 +180,50 @@
         </div>
     </div>
 </div>
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
-        Chart.defaults.color = document.body.classList.contains('dark-mode') ? '#9ca3af' : '#475569';
+document.addEventListener('DOMContentLoaded', function () {
+    const isDark = document.body.classList.contains('dark-mode');
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#6B7280';
+    const gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
 
-        // 1. Department-wise Stats Bar Chart
-        const deptCtx = document.getElementById('deptStatsChart').getContext('2d');
-        const deptLabels = {{ dept_labels_json|safe }};
-        const deptData = {{ dept_data_json|safe }};
-        
-        new Chart(deptCtx, {
-            type: 'bar',
-            data: {
-                labels: deptLabels.length ? deptLabels : ['No Departments Yet'],
-                datasets: [{
-                    label: 'Approved Days',
-                    data: deptData.length ? deptData : [0],
-                    backgroundColor: 'rgba(79, 70, 229, 0.75)',
-                    borderColor: '#4f46e5',
-                    borderWidth: 0,
-                    borderRadius: 6,
-                    barThickness: 24
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: document.body.classList.contains('dark-mode') ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
-                        },
-                        ticks: {
-                            stepSize: 1
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        }
-                    }
-                }
-            }
-        });
-
-        // 2. Leave Distribution Pie Chart
-        const distCtx = document.getElementById('distStatsChart').getContext('2d');
-        const distLabels = {{ dist_labels_json|safe }};
-        const distData = {{ dist_data_json|safe }};
-        
-        new Chart(distCtx, {
-            type: 'doughnut',
-            data: {
-                labels: distLabels.length ? distLabels : ['No Data'],
-                datasets: [{
-                    data: distData.length ? distData : [1],
-                    backgroundColor: distData.length ? ['#4f46e5', '#10b981', '#f59e0b'] : ['#e2e8f0'],
-                    borderWidth: 0,
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            padding: 16,
-                            usePointStyle: true,
-                            pointStyle: 'circle'
-                        }
-                    }
-                },
-                cutout: '70%'
-            }
-        });
-
-        // 3. Company Trend Chart
-        const compCtx = document.getElementById('companyTrendChart').getContext('2d');
-        const trendLabels = {{ trend_labels_json|safe }};
-        const trendData = {{ trend_data_json|safe }};
-        
-        const gradient = compCtx.createLinearGradient(0, 0, 0, 220);
-        gradient.addColorStop(0, 'rgba(6, 182, 212, 0.25)');
-        gradient.addColorStop(1, 'rgba(6, 182, 212, 0.00)');
-
-        new Chart(compCtx, {
-            type: 'line',
-            data: {
-                labels: trendLabels,
-                datasets: [{
-                    label: 'Approved Days',
-                    data: trendData,
-                    borderColor: '#06b6d4',
-                    backgroundColor: gradient,
-                    tension: 0.35,
-                    fill: true,
-                    borderWidth: 3,
-                    pointBackgroundColor: '#06b6d4',
-                    pointBorderColor: '#ffffff',
-                    pointHoverBackgroundColor: '#ffffff',
-                    pointHoverBorderColor: '#06b6d4',
-                    pointRadius: 4,
-                    pointHoverRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: document.body.classList.contains('dark-mode') ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
-                        },
-                        ticks: {
-                            stepSize: 1
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        }
-                    }
-                }
-            }
-        });
+    // 1. Dept Bar Chart
+    const deptCtx = document.getElementById('deptStatsChart').getContext('2d');
+    const deptLabels = {{ dept_labels_json|safe }};
+    const deptData = {{ dept_data_json|safe }};
+    new Chart(deptCtx, {
+        type: 'bar',
+        data: { labels: deptLabels.length ? deptLabels : ['No Departments'], datasets: [{ label: 'Approved Days', data: deptData.length ? deptData : [0], backgroundColor: 'rgba(16,185,129,0.75)', borderRadius: 8, barThickness: 28 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
     });
+
+    // 2. Distribution Doughnut
+    const distCtx = document.getElementById('distStatsChart').getContext('2d');
+    const distLabels = {{ dist_labels_json|safe }};
+    const distData = {{ dist_data_json|safe }};
+    new Chart(distCtx, {
+        type: 'doughnut',
+        data: { labels: distLabels.length ? distLabels : ['No Data'], datasets: [{ data: distData.length ? distData : [1], backgroundColor: distData.length ? ['#8B5CF6','#10B981','#F59E0B','#F43F5E'] : ['#E4E8F0'], borderWidth: 3, borderColor: isDark ? '#0F1624' : '#fff', hoverOffset: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true, pointStyle: 'circle', font: { weight: '600' } } } } }
+    });
+
+    // 3. Company Trend Line
+    const compCtx = document.getElementById('companyTrendChart').getContext('2d');
+    const trendLabels = {{ trend_labels_json|safe }};
+    const trendData = {{ trend_data_json|safe }};
+    const grad = compCtx.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, 'rgba(139,92,246,0.2)');
+    grad.addColorStop(1, 'rgba(139,92,246,0.0)');
+    new Chart(compCtx, {
+        type: 'line',
+        data: { labels: trendLabels, datasets: [{ label: 'Approved Days', data: trendData, borderColor: '#8B5CF6', backgroundColor: grad, tension: 0.4, fill: true, borderWidth: 2.5, pointBackgroundColor: '#8B5CF6', pointBorderColor: '#fff', pointRadius: 4, pointHoverRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
+    });
+});
 </script>
 {% endblock %}

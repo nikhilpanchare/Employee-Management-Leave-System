@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from hrms.models import User, Department, LeavePolicy, AuditLog
 from hrms.forms import EmployeeEditForm, DepartmentForm, LeavePolicyForm
@@ -62,6 +63,7 @@ def employee_edit(request, pk):
 
 @login_required
 @role_required(['HR'])
+@require_POST
 def employee_delete(request, pk):
     employee = get_object_or_404(User, pk=pk)
     if employee == request.user:
@@ -146,6 +148,7 @@ def department_edit(request, pk):
 
 @login_required
 @role_required(['HR'])
+@require_POST
 def department_delete(request, pk):
     dept = get_object_or_404(Department, pk=pk)
     dept_name = dept.name
@@ -196,6 +199,7 @@ def policy_edit(request, pk):
 
 @login_required
 @role_required(['HR'])
+@require_POST
 def policy_delete(request, pk):
     policy = get_object_or_404(LeavePolicy, pk=pk)
     year = policy.year

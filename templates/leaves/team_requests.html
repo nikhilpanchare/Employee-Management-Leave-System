@@ -1,44 +1,55 @@
 {% extends 'base.html' %}
 
-{% block title %}Team Leave Requests - ELMS{% endblock %}
+{% block title %}Team Leave Requests — ELMS{% endblock %}
 {% block page_header %}Team Leave Requests{% endblock %}
 
 {% block content %}
 <div class="card p-4 border">
-    
+
     <!-- Filter Bar -->
-    <form method="GET" class="row g-3 mb-4">
-        <div class="col-md-8">
+    <form method="GET" class="row g-3 mb-4 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Filter by Status</label>
             <select name="status" class="form-select">
                 <option value="">All Statuses</option>
                 <option value="Pending" {% if request.GET.status == 'Pending' %}selected{% endif %}>Pending Review</option>
-                <option value="Approved by Manager" {% if request.GET.status == 'Approved by Manager' %}selected{% endif %}>Approved by Manager (Pending HR)</option>
+                <option value="Pending HR Approval" {% if request.GET.status == 'Pending HR Approval' %}selected{% endif %}>Approved by Manager (Pending HR)</option>
                 <option value="HR Approved" {% if request.GET.status == 'HR Approved' %}selected{% endif %}>HR Approved (Final)</option>
                 <option value="Rejected by Manager" {% if request.GET.status == 'Rejected by Manager' %}selected{% endif %}>Rejected by Manager</option>
-                <option value="HR Rejected" {% if request.GET.status == 'HR Rejected' %}selected{% endif %}>HR Rejected (Final)</option>
+                <option value="HR Rejected" {% if request.GET.status == 'HR Rejected' %}selected{% endif %}>HR Rejected</option>
                 <option value="Cancelled" {% if request.GET.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
             </select>
         </div>
+        <div class="col-md-3">
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill rounded-pill">
+                    <i class="bi bi-funnel-fill me-1"></i> Filter
+                </button>
+                <a href="{% url 'team_requests_list' %}" class="btn btn-light border rounded-pill px-3" title="Clear">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </div>
         <div class="col-md-4">
-            <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
-                <i class="bi bi-funnel"></i> Filter Requests
-            </button>
+            <div class="search-bar-wrapper">
+                <i class="bi bi-search"></i>
+                <input type="text" id="tableSearch" placeholder="Search team member..." aria-label="Search table">
+            </div>
         </div>
     </form>
 
-    <!-- Table -->
     <div class="table-container">
-        <table class="table table-hover align-middle m-0">
+        <table class="table table-hover align-middle m-0" id="searchableTable">
             <thead>
                 <tr>
                     <th>Employee</th>
-                    <th>Leave Category</th>
+                    <th>Leave Type</th>
                     <th>Start Date</th>
                     <th>End Date</th>
                     <th>Duration</th>
                     <th>Status</th>
                     <th>Reason</th>
-                    <th class="text-end">Actions</th>
+                    <th class="text-end">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -46,81 +57,89 @@
                     {% for leave in page_obj %}
                         <tr>
                             <td>
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex align-items-center gap-3">
                                     {% if leave.employee.profile_photo %}
-                                        <img src="{{ leave.employee.profile_photo.url }}" class="rounded-circle me-3 border" width="36" height="36" style="object-fit: cover;">
+                                        <img src="{{ leave.employee.profile_photo.url }}" class="rounded-circle" width="36" height="36" style="object-fit:cover;border:2px solid var(--border-color);">
                                     {% else %}
-                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" style="width: 36px; height: 36px; font-size: 0.8rem;">
+                                        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#10B981,#8B5CF6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;color:#fff;flex-shrink:0;">
                                             {{ leave.employee.first_name|slice:":1" }}{{ leave.employee.last_name|slice:":1" }}
                                         </div>
                                     {% endif %}
                                     <div>
-                                        <div class="fw-bold text-primary" style="font-size: 0.9rem;">{{ leave.employee.full_name }}</div>
-                                        <div class="text-muted" style="font-size: 0.725rem;">{{ leave.employee.designation }}</div>
+                                        <div class="fw-700" style="font-size:0.875rem;">{{ leave.employee.full_name }}</div>
+                                        <div style="font-size:0.72rem;color:var(--text-muted);">{{ leave.employee.designation }}</div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="fw-semibold">{{ leave.leave_type }}</td>
-                            <td>{{ leave.start_date }}</td>
-                            <td>{{ leave.end_date }}</td>
-                            <td class="fw-bold">{{ leave.duration_days }} Day(s)</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-2 fw-700" style="font-size:0.75rem;
+                                    {% if leave.leave_type == 'Casual' %}background:rgba(139,92,246,0.1);color:#8B5CF6;
+                                    {% elif leave.leave_type == 'Sick' %}background:rgba(16,185,129,0.1);color:#10B981;
+                                    {% else %}background:rgba(245,158,11,0.1);color:#F59E0B;{% endif %}">
+                                    {{ leave.leave_type }}
+                                </span>
+                            </td>
+                            <td style="font-size:0.875rem;">{{ leave.start_date }}</td>
+                            <td style="font-size:0.875rem;">{{ leave.end_date }}</td>
+                            <td><span class="fw-700" style="color:var(--primary-color);">{{ leave.duration_days }}d</span></td>
                             <td>
                                 {% if leave.status == 'Pending' %}
-                                    <span class="badge badge-status badge-pending"><i class="bi bi-clock"></i> Pending Review</span>
+                                    <span class="badge-status badge-pending"><i class="bi bi-clock"></i> Pending</span>
                                 {% elif leave.status == 'Pending HR Approval' %}
-                                    <span class="badge badge-status badge-approved-mgr"><i class="bi bi-person-check"></i> Pending HR Approval</span>
+                                    <span class="badge-status badge-approved-mgr"><i class="bi bi-person-check"></i> Mgr ✓</span>
                                 {% elif leave.status == 'HR Approved' %}
-                                    <span class="badge badge-status badge-approved-hr"><i class="bi bi-check-all"></i> Approved</span>
+                                    <span class="badge-status badge-approved-hr"><i class="bi bi-check-all"></i> Approved</span>
                                 {% elif leave.status == 'Manager Rejected' or leave.status == 'Rejected by Manager' %}
-                                    <span class="badge badge-status badge-rejected"><i class="bi bi-x-circle"></i> Mgr Rejected</span>
+                                    <span class="badge-status badge-rejected"><i class="bi bi-x-circle"></i> Mgr Rejected</span>
                                 {% elif leave.status == 'HR Rejected' %}
-                                    <span class="badge badge-status badge-rejected"><i class="bi bi-x-circle"></i> HR Rejected</span>
+                                    <span class="badge-status badge-rejected"><i class="bi bi-x-circle"></i> HR Rejected</span>
                                 {% else %}
-                                    <span class="badge badge-status badge-cancelled"><i class="bi bi-slash-circle"></i> Cancelled</span>
+                                    <span class="badge-status badge-cancelled"><i class="bi bi-slash-circle"></i> Cancelled</span>
                                 {% endif %}
                             </td>
                             <td>
-                                <span class="d-inline-block text-truncate small text-secondary" style="max-width: 150px;" title="{{ leave.reason }}">
-                                    {{ leave.reason }}
-                                </span>
+                                <span class="d-inline-block text-truncate" style="max-width:150px;font-size:0.8rem;color:var(--text-secondary);" title="{{ leave.reason }}">{{ leave.reason }}</span>
                             </td>
                             <td class="text-end">
                                 {% if leave.status == 'Pending' %}
-                                    <a href="{% url 'manager_review' leave.id %}" class="btn btn-sm btn-primary rounded-pill px-3 py-1">Review</a>
+                                    <a href="{% url 'manager_review' leave.id %}" class="btn btn-sm btn-primary rounded-pill px-3" style="font-size:0.8rem;">Review</a>
                                 {% else %}
-                                    <button class="btn btn-sm btn-light border rounded-pill px-3 py-1 text-muted" disabled>Reviewed</button>
+                                    <span class="badge rounded-pill px-3 py-2" style="background:var(--border-subtle);color:var(--text-muted);font-size:0.72rem;font-weight:600;">Done</span>
                                 {% endif %}
                             </td>
                         </tr>
                     {% endfor %}
                 {% else %}
                     <tr>
-                        <td colspan="8" class="text-center text-muted py-5">
-                            <i class="bi bi-journal-x fs-2 text-muted opacity-50 mb-2 d-block"></i>
-                            <span class="small">No team requests found.</span>
+                        <td colspan="8" class="py-5">
+                            <div class="empty-state">
+                                <div class="empty-state-icon"><i class="bi bi-journal-x"></i></div>
+                                <h6>No Team Requests Found</h6>
+                                <p>No records match the selected filters.</p>
+                            </div>
                         </td>
                     </tr>
                 {% endif %}
             </tbody>
         </table>
+        <div id="tableEmptyMsg" style="display:none;" class="py-5 text-center">
+            <span style="font-size:0.875rem;color:var(--text-muted);">No results match your search.</span>
+        </div>
     </div>
 
-    <!-- Pagination -->
     {% if page_obj.has_other_pages %}
         <nav class="mt-4">
-            <ul class="pagination justify-content-center m-0">
+            <ul class="pagination justify-content-center m-0 flex-wrap gap-1">
                 {% if page_obj.has_previous %}
-                    <li class="page-item"><a class="page-link shadow-sm" href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Previous</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"><i class="bi bi-chevron-left"></i></a></li>
                 {% endif %}
-                
                 {% for num in page_obj.paginator.page_range %}
                     <li class="page-item {% if page_obj.number == num %}active{% endif %}">
-                        <a class="page-link shadow-sm" href="?page={{ num }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
+                        <a class="page-link" href="?page={{ num }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
                     </li>
                 {% endfor %}
-
                 {% if page_obj.has_next %}
-                    <li class="page-item"><a class="page-link shadow-sm" href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">Next</a></li>
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"><i class="bi bi-chevron-right"></i></a></li>
                 {% endif %}
             </ul>
         </nav>

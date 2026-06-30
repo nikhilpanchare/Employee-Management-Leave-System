@@ -1,144 +1,168 @@
 {% extends 'base.html' %}
 
-{% block title %}Reports & Analytics - ELMS{% endblock %}
-{% block page_header %}Reports & Logs{% endblock %}
+{% block title %}Reports & Analytics — ELMS{% endblock %}
+{% block page_header %}Reports & Analytics{% endblock %}
 
 {% block content %}
-<div class="row g-4 mb-4">
-    <!-- Leave Reports -->
-    <div class="col-12">
-        <div class="card p-4 border shadow-sm">
-            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-                <h5 class="fw-bold m-0 d-flex align-items-center"><i class="bi bi-file-earmark-spreadsheet text-primary me-2 fs-5"></i> Leave Records</h5>
-                
-                <a href="?download_csv=true{% if request.GET.employee_search %}&employee_search={{ request.GET.employee_search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" class="btn btn-success rounded-pill px-4 d-flex align-items-center gap-2">
-                    <i class="bi bi-download"></i> Export CSV Report
-                </a>
-            </div>
 
-            <!-- Search and Filter -->
-            <form method="GET" class="row g-3 mb-4">
-                <div class="col-md-5">
-                    <div class="input-group">
-                        <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--border-color);"><i class="bi bi-search text-secondary"></i></span>
-                        <input type="text" name="employee_search" class="form-control border-start-0" placeholder="Search by Employee name..." value="{{ request.GET.employee_search|default:'' }}">
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <select name="status" class="form-select">
-                        <option value="">All Statuses</option>
-                        <option value="Pending" {% if request.GET.status == 'Pending' %}selected{% endif %}>Pending</option>
-                        <option value="Approved by Manager" {% if request.GET.status == 'Approved by Manager' %}selected{% endif %}>Approved by Manager</option>
-                        <option value="HR Approved" {% if request.GET.status == 'HR Approved' %}selected{% endif %}>HR Approved</option>
-                        <option value="Rejected by Manager" {% if request.GET.status == 'Rejected by Manager' %}selected{% endif %}>Rejected by Manager</option>
-                        <option value="HR Rejected" {% if request.GET.status == 'HR Rejected' %}selected{% endif %}>HR Rejected</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <button type="submit" class="btn btn-primary w-100 d-flex align-items-center justify-content-center gap-2"><i class="bi bi-funnel"></i> Filter</button>
-                </div>
-            </form>
+<!-- ── Leave Records Section ──────────────────────────── -->
+<div class="card p-4 border mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <h5 class="fw-700 m-0 d-flex align-items-center gap-2">
+            <span style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <i class="bi bi-file-earmark-spreadsheet-fill" style="color:#10B981;font-size:0.9rem;"></i>
+            </span>
+            Leave Records
+        </h5>
+        <a href="?download_csv=true{% if request.GET.employee_search %}&employee_search={{ request.GET.employee_search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}"
+           class="btn btn-primary rounded-pill px-4 d-flex align-items-center gap-2" style="font-size:0.875rem;">
+            <i class="bi bi-download"></i> Export CSV Report
+        </a>
+    </div>
 
-            <div class="table-container">
-                <table class="table table-hover align-middle m-0" style="font-size: 0.9rem;">
-                    <thead>
-                        <tr>
-                            <th>Employee</th>
-                            <th>Leave Category</th>
-                            <th>Start Date</th>
-                            <th>End Date</th>
-                            <th>Duration</th>
-                            <th>Status</th>
-                            <th>Reason</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% if leaves %}
-                            {% for leave in leaves %}
-                                <tr>
-                                    <td>
-                                        <div class="fw-bold text-primary" style="font-size: 0.875rem;">{{ leave.employee.full_name }}</div>
-                                        <div class="text-muted small" style="font-size: 0.725rem;">ID: {{ leave.employee.employee_id|default:"N/A" }}</div>
-                                    </td>
-                                    <td class="fw-semibold">{{ leave.leave_type }}</td>
-                                    <td>{{ leave.start_date }}</td>
-                                    <td>{{ leave.end_date }}</td>
-                                    <td class="fw-bold text-primary">{{ leave.duration_days }} Day(s)</td>
-                                    <td>
-                                        {% if leave.status == 'Pending' %}
-                                            <span class="badge badge-status badge-pending">Pending</span>
-                                        {% elif leave.status == 'Pending HR Approval' %}
-                                            <span class="badge badge-status badge-approved-mgr">Pending HR</span>
-                                        {% elif leave.status == 'HR Approved' %}
-                                            <span class="badge badge-status badge-approved-hr">HR Approved</span>
-                                        {% elif leave.status == 'Manager Rejected' %}
-                                            <span class="badge badge-status badge-rejected">Mgr Rejected</span>
-                                        {% elif leave.status == 'HR Rejected' %}
-                                            <span class="badge badge-status badge-rejected">HR Rejected</span>
-                                        {% else %}
-                                            <span class="badge badge-status badge-cancelled">Cancelled</span>
-                                        {% endif %}
-                                    </td>
-                                    <td class="text-truncate small text-secondary" style="max-width: 200px;" title="{{ leave.reason }}">{{ leave.reason }}</td>
-                                </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td colspan="7" class="text-center text-muted py-5">
-                                    <i class="bi bi-folder-x fs-2 text-muted opacity-50 mb-2 d-block"></i>
-                                    <span class="small">No records found matching criteria.</span>
-                                </td>
-                            </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
+    <!-- Search & Filter -->
+    <form method="GET" class="row g-3 mb-4 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Search Employee</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="employee_search" class="form-control" placeholder="Employee name..." value="{{ request.GET.employee_search|default:'' }}">
             </div>
         </div>
+        <div class="col-md-4">
+            <label class="form-label">Filter Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Pending" {% if request.GET.status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Approved by Manager" {% if request.GET.status == 'Approved by Manager' %}selected{% endif %}>Approved by Manager</option>
+                <option value="HR Approved" {% if request.GET.status == 'HR Approved' %}selected{% endif %}>HR Approved</option>
+                <option value="Rejected by Manager" {% if request.GET.status == 'Rejected by Manager' %}selected{% endif %}>Rejected by Manager</option>
+                <option value="HR Rejected" {% if request.GET.status == 'HR Rejected' %}selected{% endif %}>HR Rejected</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill rounded-pill"><i class="bi bi-funnel-fill me-1"></i>Filter</button>
+                <a href="{% url 'reports_and_analytics' %}" class="btn btn-light border rounded-pill px-3"><i class="bi bi-x-lg"></i></a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <table class="table table-hover align-middle m-0">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Leave Type</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if leaves %}
+                    {% for leave in leaves %}
+                        <tr>
+                            <td>
+                                <div class="fw-700" style="font-size:0.875rem;color:var(--primary-color);">{{ leave.employee.full_name }}</div>
+                                <div style="font-size:0.72rem;color:var(--text-muted);">{{ leave.employee.employee_id|default:"N/A" }}</div>
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-2 fw-700" style="font-size:0.75rem;
+                                    {% if leave.leave_type == 'Casual' %}background:rgba(139,92,246,0.1);color:#8B5CF6;
+                                    {% elif leave.leave_type == 'Sick' %}background:rgba(16,185,129,0.1);color:#10B981;
+                                    {% else %}background:rgba(245,158,11,0.1);color:#F59E0B;{% endif %}">
+                                    {{ leave.leave_type }}
+                                </span>
+                            </td>
+                            <td style="font-size:0.875rem;">{{ leave.start_date }}</td>
+                            <td style="font-size:0.875rem;">{{ leave.end_date }}</td>
+                            <td><span class="fw-700" style="color:var(--primary-color);">{{ leave.duration_days }}d</span></td>
+                            <td>
+                                {% if leave.status == 'Pending' %}
+                                    <span class="badge-status badge-pending">Pending</span>
+                                {% elif leave.status == 'Pending HR Approval' %}
+                                    <span class="badge-status badge-approved-mgr">Pending HR</span>
+                                {% elif leave.status == 'HR Approved' %}
+                                    <span class="badge-status badge-approved-hr">Approved</span>
+                                {% elif 'Rejected' in leave.status %}
+                                    <span class="badge-status badge-rejected">Rejected</span>
+                                {% else %}
+                                    <span class="badge-status badge-cancelled">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="d-inline-block text-truncate" style="max-width:180px;font-size:0.8rem;color:var(--text-secondary);" title="{{ leave.reason }}">{{ leave.reason }}</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="py-5">
+                            <div class="empty-state">
+                                <div class="empty-state-icon"><i class="bi bi-folder-x"></i></div>
+                                <h6>No Records Found</h6>
+                                <p>Try adjusting your search filters.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
     </div>
 </div>
 
+<!-- ── Security Audit Trail (HR Only) ─────────────────── -->
 {% if request.user.role == 'HR' %}
-<div class="row g-4">
-    <!-- Security Audit Logs -->
-    <div class="col-12">
-        <div class="card p-4 border shadow-sm">
-            <h5 class="fw-bold mb-4 text-danger d-flex align-items-center"><i class="bi bi-shield-lock text-danger me-2 fs-5"></i> Security Audit Trail</h5>
-            
-            <div class="table-container">
-                <table class="table table-hover align-middle m-0" style="font-size: 0.85rem;">
-                    <thead>
+<div class="card p-4 border">
+    <h5 class="fw-700 mb-4 d-flex align-items-center gap-2">
+        <span style="width:36px;height:36px;border-radius:10px;background:rgba(244,63,94,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="bi bi-shield-lock-fill" style="color:#F43F5E;font-size:0.9rem;"></i>
+        </span>
+        Security Audit Trail
+    </h5>
+
+    <div class="table-container">
+        <table class="table table-hover align-middle m-0">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User / Actor</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if logs %}
+                    {% for log in logs %}
                         <tr>
-                            <th>Timestamp</th>
-                            <th>User/Actor</th>
-                            <th>Action Tag</th>
-                            <th>Action Details</th>
-                            <th>IP Address</th>
+                            <td style="font-size:0.8rem;color:var(--text-muted);white-space:nowrap;">{{ log.timestamp|date:"d M Y, h:i A" }}</td>
+                            <td class="fw-700" style="font-size:0.875rem;color:var(--primary-color);">{{ log.actor.username|default:"System" }}</td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-2 fw-700" style="background:rgba(139,92,246,0.1);color:#8B5CF6;font-size:0.72rem;">{{ log.action }}</span>
+                            </td>
+                            <td style="font-size:0.825rem;color:var(--text-secondary);">{{ log.details }}</td>
+                            <td><code style="font-size:0.775rem;background:var(--bg-app);padding:3px 8px;border-radius:6px;color:var(--text-secondary);">{{ log.ip_address|default:"—" }}</code></td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {% if logs %}
-                            {% for log in logs %}
-                                <tr>
-                                    <td class="small text-secondary">{{ log.timestamp|date:"d M Y, h:i A" }}</td>
-                                    <td class="fw-bold text-primary">{{ log.actor.username|default:"System" }}</td>
-                                    <td><span class="badge bg-secondary text-white rounded-pill px-2.5 py-1.5 fw-semibold" style="font-size: 0.725rem;">{{ log.action }}</span></td>
-                                    <td class="text-secondary">{{ log.details }}</td>
-                                    <td><code>{{ log.ip_address|default:"-" }}</code></td>
-                                </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td colspan="5" class="text-center text-muted py-5">
-                                    <i class="bi bi-shield-slash fs-2 text-muted opacity-50 mb-2 d-block"></i>
-                                    <span class="small">No system audits recorded yet.</span>
-                                </td>
-                            </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="py-5">
+                            <div class="empty-state">
+                                <div class="empty-state-icon"><i class="bi bi-shield-slash"></i></div>
+                                <h6>No Audit Logs</h6>
+                                <p>Security audit records will appear here once actions are performed.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
     </div>
 </div>
 {% endif %}
+
 {% endblock %}

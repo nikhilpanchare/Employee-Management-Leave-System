@@ -11,6 +11,11 @@ class Department(models.Model):
         return f"{self.name} ({self.code})"
 
 class User(AbstractUser):
+    # Override AbstractUser.email to enforce uniqueness at the database level.
+    # AbstractUser declares email without unique=True, which is why duplicate
+    # email rows could previously be inserted, triggering MultipleObjectsReturned
+    # in the Forgot Password flow.
+    email = models.EmailField(unique=True)
     ROLE_CHOICES = [
         ('EMPLOYEE', 'Employee'),
         ('MANAGER', 'Manager'),
@@ -24,6 +29,7 @@ class User(AbstractUser):
     profile_photo = models.ImageField(upload_to='profile_photos/', null=True, blank=True)
     phone_number = models.CharField(max_length=15, null=True, blank=True)
     joining_date = models.DateField(null=True, blank=True)
+    must_change_password = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -138,4 +144,21 @@ class EmailLog(models.Model):
 
     def __str__(self):
         return f"{self.email_type} to {self.recipient} - {self.status}"
+
+class OTP(models.Model):
+    PURPOSE_CHOICES = [
+        ('login', 'Login'),
+        ('reset_password', 'Reset Password'),
+    ]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='otps')
+    otp_hash = models.CharField(max_length=64)  # SHA-256 hash of the 6-digit code
+    purpose = models.CharField(max_length=20, choices=PURPOSE_CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+    failed_attempts = models.IntegerField(default=0)
+
+    def __str__(self):
+        return f"OTP for {self.user.username} ({self.purpose}) - Used: {self.is_used}"
+
 

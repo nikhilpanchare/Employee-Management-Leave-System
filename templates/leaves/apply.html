@@ -1,67 +1,77 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if is_edit %}Edit Leave Request{% else %}Apply For Leave{% endif %} - ELMS{% endblock %}
+{% block title %}{% if is_edit %}Edit Leave Request{% else %}Apply For Leave{% endif %} — ELMS{% endblock %}
 {% block page_header %}{% if is_edit %}Edit Leave Request{% else %}Apply For Leave{% endif %}{% endblock %}
 
 {% block content %}
 <div class="row g-4">
-    <!-- Form Card -->
+
+    <!-- ── Form Card ───────────────────────────────────── -->
     <div class="col-lg-8">
         <div class="card p-4 border">
-            <h5 class="fw-bold mb-4 d-flex align-items-center">
-                <i class="bi bi-file-earmark-text text-primary me-2 fs-4"></i>
-                {% if is_edit %}Update your pending request{% else %}Enter Leave Details{% endif %}
+            <h5 class="fw-700 mb-4 d-flex align-items-center gap-2" style="letter-spacing:-0.01em;">
+                <span style="width:38px;height:38px;border-radius:10px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-file-earmark-text-fill" style="color:#10B981;font-size:1rem;"></i>
+                </span>
+                {% if is_edit %}Update Your Pending Request{% else %}Submit a Leave Request{% endif %}
             </h5>
-            
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger mb-4">
+                    {% for error in form.non_field_errors %}
+                        <div class="d-flex align-items-center gap-2 small fw-600">
+                            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>{{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
             <form method="POST">
                 {% csrf_token %}
-                
-                {% if form.non_field_errors %}
-                    <div class="alert alert-danger shadow-sm mb-4" style="border-radius: var(--border-radius-md);">
-                        {% for error in form.non_field_errors %}
-                            <div class="small fw-semibold"><i class="bi bi-exclamation-triangle me-2"></i> {{ error }}</div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-                
-                <div class="row g-3">
-                    <div class="col-md-6 mb-3">
+                <div class="row g-4">
+
+                    <!-- Leave Type -->
+                    <div class="col-md-6">
                         <label for="id_leave_type" class="form-label">Leave Type *</label>
                         {{ form.leave_type }}
-                        {{ form.leave_type.errors }}
+                        {% if form.leave_type.errors %}<div class="text-danger small mt-2">{{ form.leave_type.errors.0 }}</div>{% endif %}
                     </div>
-                    
-                    <div class="col-md-6 mb-3">
+
+                    <!-- Calculated Duration -->
+                    <div class="col-md-6">
                         <label class="form-label">Calculated Duration</label>
-                        <div class="form-control bg-indigo-subtle fw-bold text-primary border-0 d-flex align-items-center" id="calculated_duration" style="height: 50px;">
-                            0 Days
+                        <div class="form-control d-flex align-items-center gap-2 fw-700" id="calculated_duration" style="background:rgba(16,185,129,0.06);border-color:rgba(16,185,129,0.2);color:var(--primary-color);">
+                            <i class="bi bi-stopwatch-fill" style="font-size:1rem;"></i>
+                            <span>0 Days</span>
                         </div>
                     </div>
-                </div>
-                
-                <div class="row g-3">
-                    <div class="col-md-6 mb-3">
+
+                    <!-- Start Date -->
+                    <div class="col-md-6">
                         <label for="id_start_date" class="form-label">Start Date *</label>
                         {{ form.start_date }}
-                        {{ form.start_date.errors }}
+                        {% if form.start_date.errors %}<div class="text-danger small mt-2">{{ form.start_date.errors.0 }}</div>{% endif %}
                     </div>
-                    
-                    <div class="col-md-6 mb-3">
+
+                    <!-- End Date -->
+                    <div class="col-md-6">
                         <label for="id_end_date" class="form-label">End Date *</label>
                         {{ form.end_date }}
-                        {{ form.end_date.errors }}
+                        {% if form.end_date.errors %}<div class="text-danger small mt-2">{{ form.end_date.errors.0 }}</div>{% endif %}
+                    </div>
+
+                    <!-- Reason -->
+                    <div class="col-12">
+                        <label for="id_reason" class="form-label">Reason *</label>
+                        {{ form.reason }}
+                        {% if form.reason.errors %}<div class="text-danger small mt-2">{{ form.reason.errors.0 }}</div>{% endif %}
                     </div>
                 </div>
-                
-                <div class="mb-4">
-                    <label for="id_reason" class="form-label">Reason *</label>
-                    {{ form.reason }}
-                    {{ form.reason.errors }}
-                </div>
-                
-                <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top" style="border-color: var(--border-color);">
-                    <a href="{% url 'leave_history' %}" class="btn btn-light border px-4">Cancel</a>
-                    <button type="submit" class="btn btn-primary px-5">
+
+                <div class="d-flex justify-content-end gap-3 mt-5 pt-4" style="border-top:1px solid var(--border-color);">
+                    <a href="{% url 'leave_history' %}" class="btn btn-light border px-4 rounded-pill">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill">
+                        <i class="bi bi-send-fill me-2"></i>
                         {% if is_edit %}Save Changes{% else %}Submit Request{% endif %}
                     </button>
                 </div>
@@ -69,39 +79,80 @@
         </div>
     </div>
 
-    <!-- Balance Information Sidebar -->
+    <!-- ── Sidebar Info ─────────────────────────────────── -->
     <div class="col-lg-4">
+        <!-- Balance card -->
         <div class="card p-4 border mb-4">
-            <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-info-circle text-primary me-2 fs-5"></i> Available Allowances</h5>
-            <div class="list-group list-group-flush">
-                <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-3 border-bottom" style="border-color: var(--border-color);">
+            <h6 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                <span style="width:32px;height:32px;border-radius:8px;background:rgba(139,92,246,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-wallet2" style="color:#8B5CF6;font-size:0.85rem;"></i>
+                </span>
+                Available Balances
+            </h6>
+            <div class="d-flex flex-column gap-3">
+                <div class="d-flex align-items-center justify-content-between p-3 rounded-3" style="background:rgba(139,92,246,0.05);border:1px solid rgba(139,92,246,0.15);">
                     <div>
-                        <div class="fw-bold" style="font-size: 0.9rem;">Casual Leave</div>
-                        <small class="text-muted">Year Allowance: 12 days</small>
+                        <div class="fw-700" style="font-size:0.875rem;">Casual Leave</div>
+                        <div style="font-size:0.72rem;color:var(--text-muted);">Allowance: 12 days/year</div>
                     </div>
-                    <span class="badge bg-primary text-white rounded-pill px-3 py-2" style="font-size: 0.85rem;">{{ balance.casual_leave_remaining }}</span>
+                    <span class="badge rounded-pill px-3 py-2 fw-800" style="background:rgba(139,92,246,0.1);color:#8B5CF6;font-size:0.9rem;">{{ balance.casual_leave_remaining }}</span>
                 </div>
-                <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-3 border-bottom" style="border-color: var(--border-color);">
+                <div class="d-flex align-items-center justify-content-between p-3 rounded-3" style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.15);">
                     <div>
-                        <div class="fw-bold text-success" style="font-size: 0.9rem;">Sick Leave</div>
-                        <small class="text-muted">Year Allowance: 10 days</small>
+                        <div class="fw-700" style="font-size:0.875rem;">Sick Leave</div>
+                        <div style="font-size:0.72rem;color:var(--text-muted);">Allowance: 10 days/year</div>
                     </div>
-                    <span class="badge bg-success text-white rounded-pill px-3 py-2" style="font-size: 0.85rem;">{{ balance.sick_leave_remaining }}</span>
+                    <span class="badge rounded-pill px-3 py-2 fw-800" style="background:rgba(16,185,129,0.1);color:#10B981;font-size:0.9rem;">{{ balance.sick_leave_remaining }}</span>
                 </div>
-                <div class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0 py-3 border-0">
+                <div class="d-flex align-items-center justify-content-between p-3 rounded-3" style="background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.15);">
                     <div>
-                        <div class="fw-bold text-warning" style="font-size: 0.9rem;">Earned Leave</div>
-                        <small class="text-muted">Year Allowance: 15 days</small>
+                        <div class="fw-700" style="font-size:0.875rem;">Earned Leave</div>
+                        <div style="font-size:0.72rem;color:var(--text-muted);">Allowance: 15 days/year</div>
                     </div>
-                    <span class="badge bg-warning text-white rounded-pill px-3 py-2" style="font-size: 0.85rem;">{{ balance.earned_leave_remaining }}</span>
+                    <span class="badge rounded-pill px-3 py-2 fw-800" style="background:rgba(245,158,11,0.1);color:#F59E0B;font-size:0.9rem;">{{ balance.earned_leave_remaining }}</span>
                 </div>
             </div>
         </div>
-        
-        <div class="card p-4 bg-light border-0 shadow-sm text-secondary" style="border-radius: var(--border-radius-lg);">
-            <h6 class="fw-bold text-primary d-flex align-items-center"><i class="bi bi-lightbulb-fill text-warning me-2"></i> Review Policy Notice</h6>
-            <p class="small m-0 mt-2" style="line-height: 1.5;">Leave requests are validated automatically. Active requests can be edited or cancelled while they are in 'Pending' status. Once approved by your manager and signed off by HR, your balance will be deducted.</p>
+
+        <!-- Policy Notice -->
+        <div class="card p-4 border-0" style="background:rgba(16,185,129,0.05);border:1px solid rgba(16,185,129,0.15) !important;">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="bi bi-lightbulb-fill" style="color:#F59E0B;font-size:1.1rem;"></i>
+                <span class="fw-700" style="font-size:0.875rem;color:var(--text-primary);">Policy Notice</span>
+            </div>
+            <p class="small mb-0" style="color:var(--text-secondary);line-height:1.6;">Leave requests are automatically validated. You can edit or cancel while the status is <strong>Pending</strong>. Balance is deducted only after HR final sign-off.</p>
         </div>
     </div>
 </div>
+
+<script>
+// Override duration display to update the span inside the div
+document.addEventListener('DOMContentLoaded', function() {
+    const startInput = document.getElementById('id_start_date');
+    const endInput   = document.getElementById('id_end_date');
+    const durDiv     = document.getElementById('calculated_duration');
+    const durSpan    = durDiv ? durDiv.querySelector('span') : null;
+
+    function calcDuration() {
+        if (!startInput || !endInput || !durSpan) return;
+        const s = startInput.value, e = endInput.value;
+        if (s && e) {
+            const start = new Date(s), end = new Date(e);
+            if (start <= end) {
+                const days = Math.ceil(Math.abs(end - start) / 86400000) + 1;
+                durSpan.textContent = days + ' Day' + (days !== 1 ? 's' : '');
+                durDiv.style.color = 'var(--primary-color)';
+            } else {
+                durSpan.textContent = 'Invalid range';
+                durDiv.style.color = 'var(--danger-color)';
+            }
+        } else {
+            durSpan.textContent = '0 Days';
+            durDiv.style.color = '';
+        }
+    }
+    if (startInput) startInput.addEventListener('change', calcDuration);
+    if (endInput)   endInput.addEventListener('change', calcDuration);
+});
+</script>
 {% endblock %}

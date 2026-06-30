@@ -1,122 +1,126 @@
 {% extends 'base.html' %}
 
-{% block title %}Manager Dashboard - ELMS{% endblock %}
-{% block page_header %}Team & Personal Leave Overview{% endblock %}
+{% block title %}Manager Dashboard — ELMS{% endblock %}
+{% block page_header %}Team & Leave Overview{% endblock %}
 
 {% block content %}
-<!-- Welcome Banner -->
+
+<!-- ── Welcome Banner ──────────────────────────────────── -->
 <div class="row mb-4">
     <div class="col-12">
-        <div class="card border-0 p-4 shadow-sm position-relative overflow-hidden" style="background: linear-gradient(135deg, #1e293b 0%, var(--primary-color) 100%);">
-            <div class="position-absolute" style="width: 300px; height: 300px; border-radius: 50%; background: rgba(255,255,255,0.06); right: -80px; top: -100px;"></div>
-            <div class="position-absolute" style="width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,0.04); right: 180px; bottom: -50px;"></div>
-
-            <div class="position-relative z-1">
-                <span class="badge bg-white bg-opacity-20 text-white rounded-pill mb-2 px-3 py-1.5 small fw-semibold"><i class="bi bi-briefcase me-1"></i> Management Portal</span>
-                <h3 class="fw-extrabold text-white mb-1">Welcome, Manager {{ request.user.first_name }}!</h3>
-                <p class="m-0 text-white text-opacity-75 small">Manage team approvals and configure time-off trackers here.</p>
+        <div class="card welcome-banner border-0" style="background:linear-gradient(135deg,#1e293b 0%,#334155 40%,#10B981 100%);">
+            <div class="banner-blob-1"></div>
+            <div class="banner-blob-2"></div>
+            <div class="position-relative" style="z-index:1;">
+                <span class="badge mb-2 px-3 py-2 rounded-pill fw-600" style="background:rgba(255,255,255,0.12);color:#fff;font-size:0.75rem;">
+                    <i class="bi bi-briefcase-fill me-1"></i>Management Portal
+                </span>
+                <h3 class="fw-800 text-white mb-1" style="letter-spacing:-0.02em;">Welcome, {{ request.user.first_name }}! 🎯</h3>
+                <p class="text-white mb-0" style="opacity:0.75;font-size:0.9rem;">Manage team approvals, monitor performance, and track your personal leave balances.</p>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Segmented Tab Navigation -->
+<!-- ── Tab Switcher ────────────────────────────────────── -->
 <div class="d-flex mb-4">
     <div class="nav-segment" id="managerTab" role="tablist">
-        <button class="nav-link active" id="team-tab" data-bs-toggle="pill" data-bs-target="#team-pane" type="button" role="tab" aria-controls="team-pane" aria-selected="true">
-            <i class="bi bi-people-fill me-2"></i> Team Overview
+        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#team-pane" type="button" role="tab">
+            <i class="bi bi-people-fill me-2"></i>Team Overview
         </button>
-        <button class="nav-link" id="personal-tab" data-bs-toggle="pill" data-bs-target="#personal-pane" type="button" role="tab" aria-controls="personal-pane" aria-selected="false">
-            <i class="bi bi-person-circle me-2"></i> Personal Balances
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#personal-pane" type="button" role="tab">
+            <i class="bi bi-person-circle me-2"></i>Personal Balances
         </button>
     </div>
 </div>
 
 <div class="tab-content" id="managerTabContent">
-    <!-- Team Leaves Pane -->
-    <div class="tab-pane fade show active" id="team-pane" role="tabpanel" aria-labelledby="team-tab">
-        <!-- Widgets Row -->
+
+    <!-- ════ TEAM PANE ════════════════════════════════════ -->
+    <div class="tab-pane fade show active" id="team-pane" role="tabpanel">
+
+        <!-- Team Stat Cards -->
         <div class="row g-4 mb-4">
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <div class="card stat-card border">
-                    <div class="stat-icon bg-indigo-subtle text-primary">
-                        <i class="bi bi-people-fill"></i>
-                    </div>
-                    <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Team Directory</h6>
-                    <h2 class="fw-extrabold m-0">{{ team_count }} <span class="fs-6 fw-normal text-muted">Active</span></h2>
+                    <div class="stat-icon bg-violet-subtle"><i class="bi bi-people-fill"></i></div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Team Size</div>
+                    <div class="fw-800 stat-counter" style="font-size:1.9rem;letter-spacing:-0.03em;">{{ team_count }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Active members</div>
                 </div>
             </div>
-            
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <div class="card stat-card border">
-                    <div class="stat-icon bg-warning-subtle text-warning">
-                        <i class="bi bi-exclamation-circle-fill"></i>
-                    </div>
-                    <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Pending Actions</h6>
-                    <h2 class="fw-extrabold m-0 text-warning">{{ pending_team_requests }} <span class="fs-6 fw-normal text-muted">Review</span></h2>
+                    <div class="stat-icon bg-warning-subtle"><i class="bi bi-exclamation-circle-fill" style="color:#F59E0B;"></i></div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Pending Actions</div>
+                    <div class="fw-800 stat-counter" style="font-size:1.9rem;letter-spacing:-0.03em;color:#F59E0B;">{{ pending_team_requests }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Need your review</div>
                 </div>
             </div>
-            
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <div class="card stat-card border">
-                    <div class="stat-icon bg-success-subtle text-success">
-                        <i class="bi bi-patch-check-fill"></i>
-                    </div>
-                    <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Approved (YTD)</h6>
-                    <h2 class="fw-extrabold m-0 text-success">{{ approved_team_requests }} <span class="fs-6 fw-normal text-muted">Leaves</span></h2>
+                    <div class="stat-icon bg-success-subtle"><i class="bi bi-patch-check-fill" style="color:#10B981;"></i></div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Approved (YTD)</div>
+                    <div class="fw-800 stat-counter" style="font-size:1.9rem;letter-spacing:-0.03em;color:#10B981;">{{ approved_team_requests }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Team leaves</div>
                 </div>
             </div>
-            
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <div class="card stat-card border">
-                    <div class="stat-icon bg-danger-subtle text-danger">
-                        <i class="bi bi-x-octagon-fill"></i>
-                    </div>
-                    <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">Rejected (YTD)</h6>
-                    <h2 class="fw-extrabold m-0">{{ rejected_team_requests }} <span class="fs-6 fw-normal text-muted">Requests</span></h2>
+                    <div class="stat-icon bg-danger-subtle"><i class="bi bi-x-octagon-fill" style="color:#F43F5E;"></i></div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Rejected (YTD)</div>
+                    <div class="fw-800 stat-counter" style="font-size:1.9rem;letter-spacing:-0.03em;">{{ rejected_team_requests }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Requests declined</div>
                 </div>
             </div>
         </div>
 
+        <!-- Team Charts -->
         <div class="row g-4 mb-4">
-            <!-- Bar Chart: Leaves per Team Member -->
             <div class="col-lg-7">
                 <div class="card p-4 h-100 border">
-                    <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-bar-chart-line text-primary me-2 fs-5"></i> Team Leave Allowances Approved</h5>
-                    <div style="height: 250px; position: relative;">
-                        <canvas id="teamStatsChart"></canvas>
-                    </div>
+                    <h6 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                        <span style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-bar-chart-fill" style="color:#10B981;font-size:0.9rem;"></i>
+                        </span>
+                        Team Leave Allowances Approved
+                    </h6>
+                    <div style="height:260px;position:relative;"><canvas id="teamStatsChart"></canvas></div>
                 </div>
             </div>
-
-            <!-- Line Chart: Monthly Trends -->
             <div class="col-lg-5">
                 <div class="card p-4 h-100 border">
-                    <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-graph-up text-primary me-2 fs-5"></i> Team Request History</h5>
-                    <div style="height: 250px; position: relative;">
-                        <canvas id="teamTrendChart"></canvas>
-                    </div>
+                    <h6 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                        <span style="width:32px;height:32px;border-radius:8px;background:rgba(139,92,246,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-graph-up" style="color:#8B5CF6;font-size:0.9rem;"></i>
+                        </span>
+                        Team Monthly Trend
+                    </h6>
+                    <div style="height:260px;position:relative;"><canvas id="teamTrendChart"></canvas></div>
                 </div>
             </div>
         </div>
 
+        <!-- Active Approvals Table -->
         <div class="row g-4 mb-4">
-            <!-- Actionable Requests List -->
             <div class="col-12">
                 <div class="card p-4 border">
                     <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h5 class="fw-bold m-0 d-flex align-items-center"><i class="bi bi-shield-check text-primary me-2 fs-5"></i> Active Approvals Desk</h5>
-                        <a href="{% url 'team_requests_list' %}" class="small text-decoration-none fw-semibold">View All Requests</a>
+                        <h6 class="fw-700 m-0 d-flex align-items-center gap-2">
+                            <span style="width:32px;height:32px;border-radius:8px;background:rgba(245,158,11,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="bi bi-shield-check" style="color:#F59E0B;font-size:0.9rem;"></i>
+                            </span>
+                            Active Approvals Desk
+                        </h6>
+                        <a href="{% url 'team_requests_list' %}" class="btn btn-sm btn-light border rounded-pill px-3" style="font-size:0.8rem;">View All</a>
                     </div>
-                    
                     <div class="table-container">
-                        <table class="table table-hover align-middle m-0">
+                        <table class="table table-hover align-middle m-0" id="searchableTable">
                             <thead>
                                 <tr>
                                     <th>Employee</th>
-                                    <th>Leave Category</th>
-                                    <th>Start Date</th>
-                                    <th>End Date</th>
+                                    <th>Leave Type</th>
+                                    <th>Dates</th>
                                     <th>Duration</th>
                                     <th>Status</th>
                                     <th class="text-end">Action</th>
@@ -127,51 +131,53 @@
                                     {% for leave in recent_team_requests %}
                                         <tr>
                                             <td>
-                                                <div class="d-flex align-items-center">
+                                                <div class="d-flex align-items-center gap-3">
                                                     {% if leave.employee.profile_photo %}
-                                                        <img src="{{ leave.employee.profile_photo.url }}" class="rounded-circle me-3 border" width="36" height="36" style="object-fit: cover;">
+                                                        <img src="{{ leave.employee.profile_photo.url }}" class="rounded-circle" width="36" height="36" style="object-fit:cover;border:2px solid var(--border-color);">
                                                     {% else %}
-                                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3" style="width: 36px; height: 36px; font-size: 0.8rem;">
+                                                        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#10B981,#8B5CF6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;color:#fff;flex-shrink:0;">
                                                             {{ leave.employee.first_name|slice:":1" }}{{ leave.employee.last_name|slice:":1" }}
                                                         </div>
                                                     {% endif %}
                                                     <div>
-                                                        <div class="fw-bold text-primary" style="font-size: 0.9rem;">{{ leave.employee.full_name }}</div>
-                                                        <div class="text-muted" style="font-size: 0.725rem;">ID: {{ leave.employee.employee_id|default:"N/A" }}</div>
+                                                        <div class="fw-700" style="font-size:0.875rem;">{{ leave.employee.full_name }}</div>
+                                                        <div style="font-size:0.72rem;color:var(--text-muted);">{{ leave.employee.employee_id|default:"—" }}</div>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td class="fw-semibold">{{ leave.leave_type }}</td>
-                                            <td>{{ leave.start_date }}</td>
-                                            <td>{{ leave.end_date }}</td>
-                                            <td class="fw-bold">{{ leave.duration_days }} Day(s)</td>
+                                            <td class="fw-600" style="font-size:0.875rem;">{{ leave.leave_type }}</td>
+                                            <td style="font-size:0.825rem;color:var(--text-secondary);">{{ leave.start_date }} → {{ leave.end_date }}</td>
+                                            <td><span class="fw-700" style="color:var(--primary-color);">{{ leave.duration_days }}d</span></td>
                                             <td>
                                                 {% if leave.status == 'Pending' %}
-                                                    <span class="badge badge-status badge-pending"><i class="bi bi-clock"></i> Pending Review</span>
+                                                    <span class="badge-status badge-pending"><i class="bi bi-clock"></i> Pending</span>
                                                 {% elif leave.status == 'Pending HR Approval' %}
-                                                    <span class="badge badge-status badge-approved-mgr"><i class="bi bi-person-check"></i> Pending HR Approval</span>
+                                                    <span class="badge-status badge-approved-mgr"><i class="bi bi-person-check"></i> Mgr Approved</span>
                                                 {% elif leave.status == 'HR Approved' %}
-                                                    <span class="badge badge-status badge-approved-hr"><i class="bi bi-check-all"></i> Approved</span>
-                                                {% elif leave.status == 'HR Rejected' or leave.status == 'Manager Rejected' or leave.status == 'Rejected by Manager' %}
-                                                    <span class="badge badge-status badge-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
+                                                    <span class="badge-status badge-approved-hr"><i class="bi bi-check-all"></i> Approved</span>
+                                                {% elif 'Rejected' in leave.status %}
+                                                    <span class="badge-status badge-rejected"><i class="bi bi-x-circle"></i> Rejected</span>
                                                 {% else %}
-                                                    <span class="badge badge-status badge-cancelled"><i class="bi bi-slash-circle"></i> Cancelled</span>
+                                                    <span class="badge-status badge-cancelled"><i class="bi bi-slash-circle"></i> Cancelled</span>
                                                 {% endif %}
                                             </td>
                                             <td class="text-end">
                                                 {% if leave.status == 'Pending' %}
-                                                    <a href="{% url 'manager_review' leave.id %}" class="btn btn-sm btn-primary rounded-pill px-3 py-1">Review</a>
+                                                    <a href="{% url 'manager_review' leave.id %}" class="btn btn-sm btn-primary rounded-pill px-3" style="font-size:0.775rem;">Review</a>
                                                 {% else %}
-                                                    <button class="btn btn-sm btn-light border rounded-pill px-3 py-1 text-muted" disabled>Reviewed</button>
+                                                    <span class="badge rounded-pill px-3 py-2" style="background:var(--border-subtle);color:var(--text-muted);font-size:0.75rem;">Done</span>
                                                 {% endif %}
                                             </td>
                                         </tr>
                                     {% endfor %}
                                 {% else %}
                                     <tr>
-                                        <td colspan="7" class="text-center text-muted py-5">
-                                            <i class="bi bi-file-earmark-check fs-2 text-muted opacity-50 mb-2 d-block"></i>
-                                            <span class="small">No active leave approval actions required.</span>
+                                        <td colspan="6" class="py-5">
+                                            <div class="empty-state">
+                                                <div class="empty-state-icon"><i class="bi bi-file-earmark-check"></i></div>
+                                                <h6>All clear!</h6>
+                                                <p>No pending approvals in your queue right now.</p>
+                                            </div>
                                         </td>
                                     </tr>
                                 {% endif %}
@@ -183,84 +189,78 @@
         </div>
     </div>
 
-    <!-- Personal Leaves Pane -->
-    <div class="tab-pane fade" id="personal-pane" role="tabpanel" aria-labelledby="personal-tab">
-        <!-- Personal Widgets Row -->
+    <!-- ════ PERSONAL PANE ════════════════════════════════ -->
+    <div class="tab-pane fade" id="personal-pane" role="tabpanel">
         <div class="row g-4 mb-4">
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <div class="card stat-card border">
-                    <div class="stat-icon bg-indigo-subtle text-primary">
-                        <i class="bi bi-calendar-event-fill"></i>
-                    </div>
-                    <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">My Total Allowance</h6>
-                    <h2 class="fw-extrabold m-0">{{ total_leaves }} <span class="fs-6 fw-normal text-muted">Days</span></h2>
+                    <div class="stat-icon bg-violet-subtle"><i class="bi bi-calendar-event-fill"></i></div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">My Allowance</div>
+                    <div class="fw-800" style="font-size:1.9rem;letter-spacing:-0.03em;">{{ total_leaves }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Total days</div>
                 </div>
             </div>
-            
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <div class="card stat-card border">
-                    <div class="stat-icon bg-success-subtle text-success">
-                        <i class="bi bi-calendar-check-fill"></i>
-                    </div>
-                    <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">My Approved Leaves</h6>
-                    <h2 class="fw-extrabold m-0 text-success">{{ used_leaves }} <span class="fs-6 fw-normal text-muted">Days</span></h2>
+                    <div class="stat-icon bg-success-subtle"><i class="bi bi-calendar-check-fill" style="color:#10B981;"></i></div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Approved</div>
+                    <div class="fw-800" style="font-size:1.9rem;letter-spacing:-0.03em;color:#10B981;">{{ used_leaves }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Days taken</div>
                 </div>
             </div>
-            
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <div class="card stat-card border">
-                    <div class="stat-icon bg-warning-subtle text-warning">
-                        <i class="bi bi-calendar-minus-fill"></i>
-                    </div>
-                    <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">My Pending Leaves</h6>
-                    <h2 class="fw-extrabold m-0 text-warning">{{ pending_leaves }} <span class="fs-6 fw-normal text-muted">Days</span></h2>
+                    <div class="stat-icon bg-warning-subtle"><i class="bi bi-hourglass-split" style="color:#F59E0B;"></i></div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Pending</div>
+                    <div class="fw-800" style="font-size:1.9rem;letter-spacing:-0.03em;color:#F59E0B;">{{ pending_leaves }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Awaiting review</div>
                 </div>
             </div>
-            
-            <div class="col-md-3">
+            <div class="col-6 col-lg-3">
                 <div class="card stat-card border">
-                    <div class="stat-icon bg-info-subtle text-info">
-                        <i class="bi bi-calendar-week-fill"></i>
-                    </div>
-                    <h6 class="text-muted fw-semibold mb-1" style="font-size: 0.775rem; text-transform: uppercase; letter-spacing: 0.05em;">My Remaining Leaves</h6>
-                    <h2 class="fw-extrabold m-0 text-primary">{{ remaining_leaves }} <span class="fs-6 fw-normal text-muted">Days</span></h2>
+                    <div class="stat-icon" style="background:rgba(16,185,129,0.1);"><i class="bi bi-calendar-week-fill" style="color:#10B981;"></i></div>
+                    <div class="fw-700 text-uppercase mb-1" style="font-size:0.68rem;letter-spacing:0.08em;color:var(--text-muted);">Remaining</div>
+                    <div class="fw-800" style="font-size:1.9rem;letter-spacing:-0.03em;color:#8B5CF6;">{{ remaining_leaves }}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Days available</div>
                 </div>
             </div>
         </div>
 
         <div class="row g-4 mb-4">
-            <!-- Balance Breakdown -->
+            <!-- Balance bars -->
             <div class="col-lg-6">
                 <div class="card p-4 h-100 border">
-                    <h5 class="fw-bold mb-4 d-flex align-items-center"><i class="bi bi-grid-3x3-gap text-primary me-2 fs-5"></i> My Allowances</h5>
-                    
+                    <h6 class="fw-700 mb-4 d-flex align-items-center gap-2">
+                        <span style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-grid-3x3-gap-fill" style="color:#10B981;font-size:0.9rem;"></i>
+                        </span>
+                        My Leave Balances
+                    </h6>
                     <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-bold">Casual Leave</span>
-                            <span class="fw-bold text-primary">{{ balance.casual_leave_remaining }} Days remaining</span>
+                            <span class="fw-600" style="font-size:0.875rem;">Casual Leave</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-700" style="background:rgba(139,92,246,0.1);color:#8B5CF6;font-size:0.775rem;">{{ balance.casual_leave_remaining }} / 12</span>
                         </div>
-                        <div class="progress" style="height: 8px; border-radius: 50px;">
-                            <div class="progress-bar bg-primary" role="progressbar" style="width: {% widthratio balance.casual_leave_remaining 12 100 %}%"></div>
+                        <div class="progress" style="height:8px;">
+                            <div class="progress-bar" style="width:{% widthratio balance.casual_leave_remaining 12 100 %}%;background:linear-gradient(90deg,#8B5CF6,#A78BFA);"></div>
                         </div>
                     </div>
-                    
                     <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-bold">Sick Leave</span>
-                            <span class="fw-bold text-success">{{ balance.sick_leave_remaining }} Days remaining</span>
+                            <span class="fw-600" style="font-size:0.875rem;">Sick Leave</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-700" style="background:rgba(16,185,129,0.1);color:#10B981;font-size:0.775rem;">{{ balance.sick_leave_remaining }} / 10</span>
                         </div>
-                        <div class="progress" style="height: 8px; border-radius: 50px;">
-                            <div class="progress-bar bg-success" role="progressbar" style="width: {% widthratio balance.sick_leave_remaining 10 100 %}%"></div>
+                        <div class="progress" style="height:8px;">
+                            <div class="progress-bar" style="width:{% widthratio balance.sick_leave_remaining 10 100 %}%;background:linear-gradient(90deg,#10B981,#34D399);"></div>
                         </div>
                     </div>
-                    
-                    <div class="mb-3">
+                    <div class="mb-2">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-bold">Earned Leave</span>
-                            <span class="fw-bold text-warning">{{ balance.earned_leave_remaining }} Days remaining</span>
+                            <span class="fw-600" style="font-size:0.875rem;">Earned Leave</span>
+                            <span class="badge rounded-pill px-3 py-2 fw-700" style="background:rgba(245,158,11,0.1);color:#F59E0B;font-size:0.775rem;">{{ balance.earned_leave_remaining }} / 15</span>
                         </div>
-                        <div class="progress" style="height: 8px; border-radius: 50px;">
-                            <div class="progress-bar bg-warning" role="progressbar" style="width: {% widthratio balance.earned_leave_remaining 15 100 %}%"></div>
+                        <div class="progress" style="height:8px;">
+                            <div class="progress-bar" style="width:{% widthratio balance.earned_leave_remaining 15 100 %}%;background:linear-gradient(90deg,#F59E0B,#FCD34D);"></div>
                         </div>
                     </div>
                 </div>
@@ -270,152 +270,75 @@
             <div class="col-lg-6">
                 <div class="card p-4 h-100 border">
                     <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h5 class="fw-bold m-0 d-flex align-items-center"><i class="bi bi-list-stars text-primary me-2 fs-5"></i> Recent Requests</h5>
-                        <a href="{% url 'leave_history' %}" class="small text-decoration-none fw-semibold">View History</a>
+                        <h6 class="fw-700 m-0">Recent Requests</h6>
+                        <a href="{% url 'leave_history' %}" class="fw-600 text-decoration-none" style="font-size:0.775rem;color:var(--primary-color);">View All</a>
                     </div>
-                    
-                    <div class="list-group list-group-flush">
-                        {% if recent_leaves %}
+                    {% if recent_leaves %}
+                        <div class="d-flex flex-column gap-2">
                             {% for leave in recent_leaves %}
-                                <div class="list-group-item px-0 py-3 bg-transparent border-bottom">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <span class="fw-bold small text-primary">{{ leave.leave_type }} Leave</span>
-                                        {% if leave.status == 'Pending' %}
-                                            <span class="badge badge-status badge-pending">Pending HR Review</span>
-                                        {% elif leave.status == 'HR Approved' %}
-                                            <span class="badge badge-status badge-approved-hr">HR Approved</span>
-                                        {% elif leave.status == 'HR Rejected' %}
-                                            <span class="badge badge-status badge-rejected">HR Rejected</span>
-                                        {% else %}
-                                            <span class="badge badge-status badge-cancelled">Cancelled</span>
-                                        {% endif %}
+                                <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background:var(--bg-app);">
+                                    <div>
+                                        <div class="fw-700" style="font-size:0.825rem;">{{ leave.leave_type }} Leave</div>
+                                        <div style="font-size:0.72rem;color:var(--text-muted);">{{ leave.start_date }} → {{ leave.end_date }} &bull; {{ leave.duration_days }}d</div>
                                     </div>
-                                    <div class="text-muted mt-1 small" style="font-size: 0.775rem;">
-                                        {{ leave.start_date }} to {{ leave.end_date }} ({{ leave.duration_days }} days)
-                                    </div>
+                                    {% if leave.status == 'HR Approved' %}
+                                        <span class="badge-status badge-approved-hr" style="font-size:0.65rem;">Approved</span>
+                                    {% elif leave.status == 'HR Rejected' %}
+                                        <span class="badge-status badge-rejected" style="font-size:0.65rem;">Rejected</span>
+                                    {% elif leave.status == 'Cancelled' %}
+                                        <span class="badge-status badge-cancelled" style="font-size:0.65rem;">Cancelled</span>
+                                    {% else %}
+                                        <span class="badge-status badge-pending" style="font-size:0.65rem;">Pending</span>
+                                    {% endif %}
                                 </div>
                             {% endfor %}
-                        {% else %}
-                            <div class="text-center text-muted py-5">
-                                <i class="bi bi-journal-x fs-2 text-muted opacity-50 mb-2 d-block"></i>
-                                <span class="small">No recent personal requests.</span>
-                            </div>
-                        {% endif %}
-                    </div>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <div class="empty-state-icon" style="width:56px;height:56px;font-size:1.5rem;"><i class="bi bi-journal-x"></i></div>
+                            <p class="mt-2">No personal leave requests yet.</p>
+                            <a href="{% url 'apply_leave' %}" class="btn btn-primary btn-sm rounded-pill px-4 mt-2">Apply Leave</a>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
 </div>
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
-        Chart.defaults.color = document.body.classList.contains('dark-mode') ? '#9ca3af' : '#475569';
+document.addEventListener('DOMContentLoaded', function () {
+    const isDark = document.body.classList.contains('dark-mode');
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#6B7280';
+    const gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
 
-        // 1. Team Stats Bar Chart
-        const barCtx = document.getElementById('teamStatsChart').getContext('2d');
-        const barLabels = {{ bar_labels_json|safe }};
-        const barData = {{ bar_data_json|safe }};
-        
-        new Chart(barCtx, {
-            type: 'bar',
-            data: {
-                labels: barLabels.length ? barLabels : ['No Team Members'],
-                datasets: [{
-                    label: 'Approved Days',
-                    data: barData.length ? barData : [0],
-                    backgroundColor: 'rgba(79, 70, 229, 0.75)',
-                    borderColor: '#4f46e5',
-                    borderWidth: 0,
-                    borderRadius: 6,
-                    barThickness: 24
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: document.body.classList.contains('dark-mode') ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
-                        },
-                        ticks: {
-                            stepSize: 1
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        }
-                    }
-                }
-            }
-        });
-
-        // 2. Team Monthly Trend
-        const lineCtx = document.getElementById('teamTrendChart').getContext('2d');
-        const trendLabels = {{ trend_labels_json|safe }};
-        const trendData = {{ trend_data_json|safe }};
-        
-        const gradient = lineCtx.createLinearGradient(0, 0, 0, 220);
-        gradient.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
-        gradient.addColorStop(1, 'rgba(16, 185, 129, 0.00)');
-
-        new Chart(lineCtx, {
-            type: 'line',
-            data: {
-                labels: trendLabels,
-                datasets: [{
-                    label: 'Team Leave Days',
-                    data: trendData,
-                    borderColor: '#10b981',
-                    backgroundColor: gradient,
-                    tension: 0.35,
-                    fill: true,
-                    borderWidth: 3,
-                    pointBackgroundColor: '#10b981',
-                    pointBorderColor: '#ffffff',
-                    pointHoverBackgroundColor: '#ffffff',
-                    pointHoverBorderColor: '#10b981',
-                    pointRadius: 4,
-                    pointHoverRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: document.body.classList.contains('dark-mode') ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'
-                        },
-                        ticks: {
-                            stepSize: 1
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        }
-                    }
-                }
-            }
-        });
+    // 1. Team Bar Chart
+    const barCtx = document.getElementById('teamStatsChart').getContext('2d');
+    const barLabels = {{ bar_labels_json|safe }};
+    const barData = {{ bar_data_json|safe }};
+    new Chart(barCtx, {
+        type: 'bar',
+        data: { labels: barLabels.length ? barLabels : ['No Team'], datasets: [{ label: 'Approved Days', data: barData.length ? barData : [0], backgroundColor: 'rgba(16,185,129,0.8)', borderRadius: 8, barThickness: 28 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
     });
+
+    // 2. Team Trend Line
+    const lineCtx = document.getElementById('teamTrendChart').getContext('2d');
+    const trendLabels = {{ trend_labels_json|safe }};
+    const trendData = {{ trend_data_json|safe }};
+    const grad = lineCtx.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, 'rgba(139,92,246,0.2)');
+    grad.addColorStop(1, 'rgba(139,92,246,0.0)');
+    new Chart(lineCtx, {
+        type: 'line',
+        data: { labels: trendLabels, datasets: [{ label: 'Team Leave Days', data: trendData, borderColor: '#8B5CF6', backgroundColor: grad, tension: 0.4, fill: true, borderWidth: 2.5, pointBackgroundColor: '#8B5CF6', pointBorderColor: '#fff', pointRadius: 4, pointHoverRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
+    });
+});
 </script>
 {% endblock %}

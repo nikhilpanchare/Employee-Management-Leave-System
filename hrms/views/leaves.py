@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.utils import timezone
 from django.core.paginator import Paginator
@@ -151,6 +152,7 @@ def edit_leave(request, pk):
 
 @login_required
 @role_required(['EMPLOYEE', 'MANAGER', 'HR'])
+@require_POST
 def cancel_leave(request, pk):
     leave = get_object_or_404(LeaveRequest, pk=pk, employee=request.user)
     if leave.status != 'Pending' and leave.status != 'Pending HR Approval':
@@ -200,6 +202,10 @@ def manager_review(request, pk):
     if request.method == 'POST':
         action = request.POST.get('action')
         remarks = request.POST.get('remarks', '')
+
+        if action not in ('approve', 'reject'):
+            messages.error(request, "Invalid action.")
+            return redirect('team_requests_list')
         
         leave.manager_remarks = remarks
         leave.approved_by_manager = request.user
@@ -266,6 +272,10 @@ def hr_review(request, pk):
     if request.method == 'POST':
         action = request.POST.get('action')
         remarks = request.POST.get('remarks', '')
+
+        if action not in ('approve', 'reject'):
+            messages.error(request, "Invalid action.")
+            return redirect('hr_requests_list')
         
         leave.hr_remarks = remarks
         leave.approved_by_hr = request.user

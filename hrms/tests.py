@@ -2,7 +2,7 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from django.utils import timezone
 from django.core import mail
-from hrms.models import User, Department, LeavePolicy, LeaveBalance, LeaveRequest, EmailLog
+from hrms.models import User, Department, LeavePolicy, LeaveBalance, LeaveRequest, EmailLog, OTP
 from hrms.email_service import send_html_email
 from unittest.mock import patch
 import datetime
@@ -368,42 +368,213 @@ class ELMSTests(TestCase):
         self.assertEqual(log.status, 'Failed')
         self.assertIn('Attempt 3 failed', log.error_message)
 
-    def test_secure_password_reset_email_and_confirm(self):
+    def test_secure_password_reset_otp_flow(self):
         mail.outbox.clear()
         EmailLog.objects.all().delete()
+        OTP.objects.all().delete()
         
-        # Request password reset
+        # 1. Request password reset
         forgot_url = reverse('forgot_password')
         response = self.client.post(forgot_url, {'email': self.employee_user.email})
-        self.assertEqual(response.status_code, 200) # Re-renders forgot password page
+        self.assertEqual(response.status_code, 302) # Redirects to reset_password
+        self.assertRedirects(response, reverse('reset_password'))
         
-        # Email sent out successfully
+        # Verify EmailLog entry & mail box
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn('ELMS Password Reset Request', mail.outbox[0].subject)
+        self.assertIn('ELMS Password Reset Verification Code', mail.outbox[0].subject)
         
-        log = EmailLog.objects.filter(recipient=self.employee_user.email, email_type='password_reset').first()
-        self.assertIsNotNone(log)
-        self.assertEqual(log.status, 'Success')
+        # 2. Extract OTP from DB or session
+        otp_record = OTP.objects.filter(user=self.employee_user, purpose='reset_password').first()
+        self.assertIsNotNone(otp_record)
         
-        # Extract reset link from email HTML
+        # Find the code from email content.
         email_html = mail.outbox[0].alternatives[0][0]
-        # Link has form: http://testserver/reset-password/<uidb64>/<token>/
         import re
-        match = re.search(r'http://testserver/reset-password/([^/]+)/([^/]+)/', email_html)
+        match = re.search(r'class="otp-box">\s*(\d{6})\s*</div>', email_html)
         self.assertTrue(match)
-        uidb64 = match.group(1)
-        token = match.group(2)
+        otp_code = match.group(1)
         
-        # Confirm password reset with matching passwords
-        reset_url = reverse('reset_password', args=[uidb64, token])
+        # Try entering invalid OTP
+        reset_url = reverse('reset_password')
         response = self.client.post(reset_url, {
-            'password': 'newpassword123',
-            'confirm_password': 'newpassword123'
+            'otp_code': '999999',
+            'new_password': 'newpassword123@#$',
+            'confirm_password': 'newpassword123@#$'
+        })
+        self.assertEqual(response.status_code, 200) # Renders page with error
+        
+        # Enter valid OTP & matching password
+        response = self.client.post(reset_url, {
+            'otp_code': otp_code,
+            'new_password': 'newpassword123@#$',
+            'confirm_password': 'newpassword123@#$'
         })
         self.assertEqual(response.status_code, 302) # Redirects to login
+        self.assertRedirects(response, reverse('login'))
         
-        # Try to log in with new password
-        login_success = self.client.login(username=self.employee_user.username, password='newpassword123')
-        self.assertTrue(login_success)
+        # Verify password is changed
+        self.employee_user.refresh_from_db()
+        self.assertTrue(self.employee_user.check_password('newpassword123@#$'))
+
+    def test_login_2fa_otp_flow(self):
+        mail.outbox.clear()
+        OTP.objects.all().delete()
+        
+        # 1. Post valid credentials
+        login_url = reverse('login')
+        response = self.client.post(login_url, {
+            'username': self.employee_user.username,
+            'password': 'password123'
+        })
+        self.assertEqual(response.status_code, 302) # Redirects to verify_otp
+        self.assertRedirects(response, reverse('verify_otp'))
+        
+        # 2. Verify OTP code sent
+        self.assertEqual(len(mail.outbox), 1)
+        email_html = mail.outbox[0].alternatives[0][0]
+        import re
+        match = re.search(r'class="otp-box">\s*(\d{6})\s*</div>', email_html)
+        self.assertTrue(match)
+        otp_code = match.group(1)
+        
+        # 3. Verify OTP
+        verify_url = reverse('verify_otp')
+        response = self.client.post(verify_url, {
+            'otp_code': otp_code
+        })
+        self.assertEqual(response.status_code, 302) # Redirects to dashboard_routing
+        
+        # Verify user is logged in
+        self.assertTrue('_auth_user_id' in self.client.session)
+
+    def test_force_password_change_middleware(self):
+        # Create a user with must_change_password=True
+        new_user = User.objects.create_user(
+            username='must_change_user',
+            email='must_change@test.com',
+            password='password123',
+            first_name='Must',
+            last_name='Change',
+            role='EMPLOYEE',
+            department=self.dept
+        )
+        new_user.must_change_password = True
+        new_user.save()
+        
+        # Log in directly
+        self.client.force_login(new_user)
+        
+        # Try accessing dashboard
+        response = self.client.get(reverse('employee_dashboard'))
+        self.assertEqual(response.status_code, 302) # Redirects to change password
+        self.assertRedirects(response, reverse('change_password'))
+        
+        # Update password
+        response = self.client.post(reverse('change_password'), {
+            'old_password': 'password123',
+            'new_password': 'newpassword123@#$',
+            'confirm_password': 'newpassword123@#$'
+        })
+        self.assertEqual(response.status_code, 302)
+        
+        # Check that flag is now False
+        new_user.refresh_from_db()
+        self.assertFalse(new_user.must_change_password)
+
+    def test_hr_restricted_employee_creation(self):
+        # Log in as manager (should fail)
+        self.client.force_login(self.manager_user)
+        
+        create_url = reverse('register')
+        response = self.client.get(create_url)
+        self.assertEqual(response.status_code, 302) # Redirected
+        
+        # Log in as HR
+        self.client.force_login(self.hr_user)
+        response = self.client.get(create_url)
+        self.assertEqual(response.status_code, 200) # Renders form
+        
+        # Create employee
+        response = self.client.post(create_url, {
+            'first_name': 'New',
+            'last_name': 'Emp',
+            'username': 'new_emp_123',
+            'email': 'new_emp_123@test.com',
+            'role': 'EMPLOYEE',
+            'designation': 'Software Engineer'
+        })
+        self.assertEqual(response.status_code, 302) # Redirects to list
+        
+        # Verify employee is in DB
+        created_user = User.objects.filter(username='new_emp_123').first()
+        self.assertIsNotNone(created_user)
+        self.assertTrue(created_user.must_change_password)
+
+    def test_hr_employee_edit_email_uniqueness(self):
+        self.client.force_login(self.hr_user)
+        
+        edit_url = reverse('employee_edit', args=[self.employee_user.id])
+        response = self.client.post(edit_url, {
+            'first_name': 'Bob',
+            'last_name': 'Tester-Edited',
+            'email': 'bob_new@test.com',
+            'role': 'EMPLOYEE',
+        })
+        self.assertEqual(response.status_code, 302)
+        
+        self.employee_user.refresh_from_db()
+        self.assertEqual(self.employee_user.last_name, 'Tester-Edited')
+        self.assertEqual(self.employee_user.email, 'bob_new@test.com')
+
+        # Try changing email to manager's email (exists)
+        response = self.client.post(edit_url, {
+            'first_name': 'Bob',
+            'last_name': 'Tester-Edited',
+            'email': self.manager_user.email,
+            'role': 'EMPLOYEE',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertFormError(response.context['form'], 'email', 'A user with this email address already exists.')
+
+    def test_cancel_leave_http_methods(self):
+        today = timezone.now().date()
+        req = LeaveRequest.objects.create(
+            employee=self.employee_user,
+            leave_type='Casual',
+            start_date=today,
+            end_date=today,
+            duration_days=1,
+            reason='To cancel.'
+        )
+        self.client.force_login(self.employee_user)
+        cancel_url = reverse('cancel_leave', args=[req.id])
+        
+        response = self.client.get(cancel_url)
+        self.assertEqual(response.status_code, 405)
+        
+        response = self.client.post(cancel_url)
+        self.assertEqual(response.status_code, 302)
+        req.refresh_from_db()
+        self.assertEqual(req.status, 'Cancelled')
+
+    def test_hr_delete_endpoints_http_methods(self):
+        self.client.force_login(self.hr_user)
+        
+        emp_url = reverse('employee_delete', args=[self.employee_user.id])
+        self.assertEqual(self.client.get(emp_url).status_code, 405)
+        self.assertEqual(self.client.post(emp_url).status_code, 302)
+        self.employee_user.refresh_from_db()
+        self.assertFalse(self.employee_user.is_active)
+        
+        dept_url = reverse('department_delete', args=[self.dept.id])
+        self.assertEqual(self.client.get(dept_url).status_code, 405)
+        self.assertEqual(self.client.post(dept_url).status_code, 302)
+        self.assertFalse(Department.objects.filter(id=self.dept.id).exists())
+        
+        policy_url = reverse('policy_delete', args=[self.policy.id])
+        self.assertEqual(self.client.get(policy_url).status_code, 405)
+        self.assertEqual(self.client.post(policy_url).status_code, 302)
+        self.assertFalse(LeavePolicy.objects.filter(id=self.policy.id).exists())
+
 
 
