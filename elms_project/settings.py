@@ -188,6 +188,8 @@ SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000')
 
 
 # Production Security HTTP Configurations
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 if not DEBUG:
     # HTTPS redirection and SSL headers
     SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'True') == 'True'
